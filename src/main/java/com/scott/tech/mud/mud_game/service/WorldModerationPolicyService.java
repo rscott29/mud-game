@@ -53,11 +53,11 @@ public class WorldModerationPolicyService {
     }
 
     public ModerationPreferences allowAll() {
-        return update(ModerationPreferences::allowAll);
+        return update(preferences -> preferences.allowAll());
     }
 
     public ModerationPreferences blockAll() {
-        return update(ModerationPreferences::blockAll);
+        return update(preferences -> preferences.blockAll());
     }
 
     private synchronized ModerationPreferences update(java.util.function.Consumer<ModerationPreferences> mutator) {
@@ -70,7 +70,7 @@ public class WorldModerationPolicyService {
 
     private ModerationPreferences loadPolicy() {
         return worldSettingRepository.findById(MODERATION_FILTERS_KEY)
-                .map(WorldSettingEntity::getSettingValue)
+                .map(setting -> setting.getSettingValue())
                 .map(ModerationPreferences::fromSerialized)
                 .orElseGet(ModerationPreferences::defaults);
     }

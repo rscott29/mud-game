@@ -354,7 +354,7 @@ class LoginHandlerTest {
         assertThat(singleResponse(result).type()).isEqualTo(GameResponse.Type.CHARACTER_CREATION);
         assertThat(singleResponse(result).characterCreation().step()).isEqualTo("pronouns");
         assertThat(singleResponse(result).characterCreation().pronounOptions())
-                .extracting(GameResponse.PronounOption::label)
+                .extracting(option -> option.label())
                 .contains("They/Them/Their", "Ze/Zir/Zir");
     }
 
@@ -502,6 +502,7 @@ class LoginHandlerTest {
                 100,
                 150,
                 25,
+                0,
                 List.of("iron_sword"),
                 "iron_sword",
                 "main_weapon=iron_sword",
@@ -509,6 +510,7 @@ class LoginHandlerTest {
                 java.time.Instant.now(),
                 List.of(),
                 List.of(),
+                null,
                 List.of(),
                 List.of(new ActiveConsumableEffect(
                         "item_odd_mushroom",

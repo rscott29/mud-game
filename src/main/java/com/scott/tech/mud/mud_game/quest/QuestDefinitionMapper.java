@@ -23,7 +23,8 @@ final class QuestDefinitionMapper {
                 objectives,
                 buildRewards(def.rewards),
                 def.completionDialogue,
-                buildCompletionEffects(def.completionEffects)
+                buildCompletionEffects(def.completionEffects),
+                def.daily
         );
     }
 
@@ -91,7 +92,8 @@ final class QuestDefinitionMapper {
         if (def.relocateItem != null) {
             relocate = new ObjectiveEffects.RelocateItem(
                     def.relocateItem.itemId,
-                    def.relocateItem.targetRooms
+                    def.relocateItem.targetRooms,
+                    def.relocateItem.description
             );
         }
 

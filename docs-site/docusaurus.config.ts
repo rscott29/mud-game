@@ -26,6 +26,24 @@ const config: Config = {
   projectName: 'mud-game',
 
   onBrokenLinks: 'throw',
+  plugins: [
+    () => ({
+      name: 'mermaid-language-server-esm',
+      configureWebpack(_config, isServer) {
+        if (!isServer) return {};
+        // Mermaid's language server otherwise loads the UMD wrapper, whose
+        // dynamic require cannot be analyzed during server rendering.
+        return {
+          module: {
+            rules: [{
+              test: /[\\/]vscode-languageserver-protocol[\\/]/,
+              resolve: {conditionNames: ['import', '...']},
+            }],
+          },
+        };
+      },
+    }),
+  ],
   themes: ['@docusaurus/theme-mermaid'],
   markdown: {
     mermaid: true,

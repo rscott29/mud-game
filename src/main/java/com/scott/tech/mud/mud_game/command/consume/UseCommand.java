@@ -49,7 +49,7 @@ public class UseCommand implements GameCommand {
             }
 
             String inventory = session.getPlayer().getInventory().stream()
-                    .map(Item::getName)
+                    .map(item -> item.getName())
                     .reduce((left, right) -> left + ", " + right)
                     .orElse("");
             String message = Messages.fmt("command.use.not_in_inventory", "item", target);

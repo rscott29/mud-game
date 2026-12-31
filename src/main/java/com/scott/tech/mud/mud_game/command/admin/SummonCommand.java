@@ -4,7 +4,6 @@ import com.scott.tech.mud.mud_game.command.core.CommandResult;
 import com.scott.tech.mud.mud_game.command.core.GameCommand;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.session.GameSession;
 import com.scott.tech.mud.mud_game.session.GameSessionManager;
@@ -71,9 +70,7 @@ public class SummonCommand implements GameCommand {
             return CommandResult.of(GameResponse.error(Messages.get("command.summon.current_room_missing")));
         }
 
-        Set<String> invIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> invIds = session.getPlayer().inventoryItemIds();
 
         return CommandResult.of(
                 GameResponse.roomUpdate(

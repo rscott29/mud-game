@@ -47,9 +47,7 @@ public class LookService {
     private CommandResult roomLookResult(GameSession session, Room room, String playerName) {
         List<String> others = othersInRoom(session);
         Set<Direction> discovered = session.getDiscoveredHiddenExits(room.getId());
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         String todBanner = timeOfDayBanner(room);
         String message = todBanner != null

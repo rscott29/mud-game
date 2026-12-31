@@ -8,6 +8,8 @@ package com.scott.tech.mud.mud_game.exception;
  * each kind of error to the most informative client message.
  */
 public class GameException extends RuntimeException {
+    @java.io.Serial
+    private static final long serialVersionUID = 1L;
 
     public GameException(String message) {
         super(message);

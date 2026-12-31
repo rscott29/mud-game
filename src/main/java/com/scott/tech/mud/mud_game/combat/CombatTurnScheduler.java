@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
@@ -65,7 +66,7 @@ class CombatTurnScheduler {
     }
 
     private ScheduledFuture<?> scheduleAt(Runnable action, long delayMillis) {
-        return taskScheduler.schedule(action, Instant.now().plusMillis(delayMillis));
+        return taskScheduler.schedule(Objects.requireNonNull(action), Objects.requireNonNull(Instant.now().plusMillis(delayMillis)));
     }
 
     private static void cancel(ScheduledFuture<?> future) {

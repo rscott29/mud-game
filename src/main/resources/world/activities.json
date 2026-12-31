@@ -1,0 +1,36 @@
+{
+  "initialDelaySeconds": 60,
+  "defenses": [
+    {
+      "name": "Bandit raid",
+      "roomId": "gate",
+      "enemyId": "npc_gate_raider",
+      "attackKeyword": "raider",
+      "enemyCount": 3,
+      "capacity": 5,
+      "durationSeconds": 480,
+      "warningSeconds": 60,
+      "cooldownSeconds": 1200,
+      "rewards": { "xp": 50, "gold": 30, "reputation": 25 },
+      "call": "Gatewarden Holt calls for reinforcements at the East Gate!",
+      "directions": "From Town Square go north, west, then north.",
+      "warning": "<strong>One minute left!</strong> The East Gate is still under attack.",
+      "victory": "<strong>East Gate secured.</strong> The last bandit falls. Holt lowers the portcullis and salutes the defenders.",
+      "failure": "<strong>Defense failed.</strong> The bandits escape with the toll chest. The watch calls off the pursuit."
+    }
+  ],
+  "reputation": {
+    "name": "Town reputation",
+    "ranks": [
+      { "points": 0, "name": "Neutral", "discountPercent": 0 },
+      { "points": 100, "name": "Friendly", "discountPercent": 5 }
+    ],
+    "greetings": [
+      {
+        "npcId": "npc_gatewarden_holt",
+        "points": 1,
+        "text": "Gatewarden Holt recognizes you. “Good to see you again. We haven’t forgotten how you held the gate against those bandits.”"
+      }
+    ]
+  }
+}

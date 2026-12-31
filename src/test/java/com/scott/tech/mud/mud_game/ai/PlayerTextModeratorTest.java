@@ -8,7 +8,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -21,12 +21,10 @@ class PlayerTextModeratorTest {
     @BeforeEach
     void setUp() {
         chatClient = mock(ChatClient.class);
-        requestSpec = mock(ChatClient.ChatClientRequestSpec.class);
+        requestSpec = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
         callSpec = mock(ChatClient.CallResponseSpec.class);
 
         when(chatClient.prompt()).thenReturn(requestSpec);
-        when(requestSpec.system(anyString())).thenReturn(requestSpec);
-        when(requestSpec.user(anyString())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callSpec);
     }
 

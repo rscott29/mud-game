@@ -118,7 +118,7 @@ class DefendScenarioTicker {
 
         ScheduledFuture<?> future = taskScheduler.schedule(
                 () -> tick(scenario.key()),
-                Instant.now(clock).plus(TICK_INTERVAL)
+                Objects.requireNonNull(Instant.now(clock).plus(TICK_INTERVAL))
         );
         scenario.future(future);
     }

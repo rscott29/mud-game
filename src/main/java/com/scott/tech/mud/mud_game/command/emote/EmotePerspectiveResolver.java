@@ -6,13 +6,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
 @Service
@@ -36,17 +37,17 @@ public class EmotePerspectiveResolver {
             "have", "has",
             "go", "goes"
     );
-    private static final String SYSTEM_PROMPT =
+    private static final @NonNull String SYSTEM_PROMPT =
             Messages.loadPrompt("prompts/emote-perspective-system.txt");
 
-    private final ChatClient chatClient;
+    private final @Nullable ChatClient chatClient;
 
     @Autowired
-    public EmotePerspectiveResolver(ChatClient.Builder builder) {
-        this(builder.build());
+    public EmotePerspectiveResolver(@Nullable ChatClient.Builder builder) {
+        this(builder == null ? null : builder.build());
     }
 
-    EmotePerspectiveResolver(ChatClient chatClient) {
+    EmotePerspectiveResolver(@Nullable ChatClient chatClient) {
         this.chatClient = chatClient;
     }
 
@@ -61,6 +62,10 @@ public class EmotePerspectiveResolver {
             return new Perspective("", "");
         }
 
+        if (chatClient == null) {
+            return fallback(normalized);
+        }
+
         try {
             Perspective aiPerspective = chatClient.prompt()
                     .system(SYSTEM_PROMPT)
@@ -68,7 +73,7 @@ public class EmotePerspectiveResolver {
                     .call()
                     .entity(Perspective.class);
 
-            if (isUsable(aiPerspective, normalized)) {
+            if (aiPerspective != null && isUsable(aiPerspective, normalized)) {
                 return aiPerspective.normalizedForPerspective();
             }
 
@@ -81,7 +86,7 @@ public class EmotePerspectiveResolver {
     }
 
     private boolean isUsable(Perspective perspective, String input) {
-        if (perspective == null || perspective.secondPerson() == null || perspective.thirdPerson() == null) {
+        if (perspective.secondPerson() == null || perspective.thirdPerson() == null) {
             return false;
         }
 
@@ -93,7 +98,7 @@ public class EmotePerspectiveResolver {
 
         Set<String> tokens = PLACEHOLDER_TOKEN.matcher(input)
                 .results()
-                .map(MatchResult::group)
+                .map(match -> match.group())
                 .collect(java.util.stream.Collectors.toSet());
 
         for (String token : tokens) {

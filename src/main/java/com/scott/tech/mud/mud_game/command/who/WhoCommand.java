@@ -29,7 +29,7 @@ public class WhoCommand implements GameCommand {
                         s.getPlayer().getTitle(),
                         s.getCurrentRoom().getName(),
                         s.getPlayer().isGod()))
-                .sorted(Comparator.comparing(GameResponse.WhoPlayerView::name, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Comparator.comparing(player -> player.name(), String.CASE_INSENSITIVE_ORDER))
                 .toList();
 
         return CommandResult.of(GameResponse.whoList(players));

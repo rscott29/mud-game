@@ -5,6 +5,7 @@ import com.scott.tech.mud.mud_game.persistence.entity.NpcPositionEntity;
 import com.scott.tech.mud.mud_game.persistence.repository.NpcPositionRepository;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -17,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 class NpcPositionTracker {
 
     private final NpcPositionRepository repository;
+    private final Set<String> temporary = ConcurrentHashMap.newKeySet();
     private final Map<String, String> npcRoomIndex = new ConcurrentHashMap<>();
 
     NpcPositionTracker(NpcPositionRepository repository) {
@@ -25,6 +27,7 @@ class NpcPositionTracker {
 
     /** Replaces the in-memory index with the given source. Does not touch the repository. */
     void initialize(Map<String, String> source) {
+        temporary.clear();
         npcRoomIndex.clear();
         if (source != null) {
             npcRoomIndex.putAll(source);
@@ -46,7 +49,14 @@ class NpcPositionTracker {
     /** Updates the in-memory index AND persists. */
     void place(String npcId, String roomId) {
         npcRoomIndex.put(npcId, roomId);
-        repository.save(new NpcPositionEntity(npcId, roomId));
+        if (!temporary.contains(npcId)) {
+            repository.save(new NpcPositionEntity(npcId, roomId));
+        }
+    }
+
+    void placeTemporary(String npcId, String roomId) {
+        temporary.add(npcId);
+        placeInMemory(npcId, roomId);
     }
 
     /** Updates the in-memory index without touching the repository (e.g. during restore). */
@@ -57,7 +67,9 @@ class NpcPositionTracker {
     /** Removes from the in-memory index AND repository. Returns the previous room id, if any. */
     String remove(String npcId) {
         String previous = npcRoomIndex.remove(npcId);
-        repository.deleteById(npcId);
+        if (!temporary.remove(npcId)) {
+            repository.deleteById(Objects.requireNonNull(npcId));
+        }
         return previous;
     }
 

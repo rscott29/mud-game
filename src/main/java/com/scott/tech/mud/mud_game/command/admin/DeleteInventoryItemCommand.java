@@ -64,7 +64,7 @@ public class DeleteInventoryItemCommand implements GameCommand {
 
     private String describeInventory(GameSession session) {
         return session.getPlayer().getInventory().stream()
-                .map(Item::getName)
+                .map(item -> item.getName())
                 .limit(8)
                 .collect(Collectors.joining(", "));
     }

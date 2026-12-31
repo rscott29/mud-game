@@ -2,7 +2,6 @@ package com.scott.tech.mud.mud_game.command.shop;
 
 import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Player;
-import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.model.Shop;
 import com.scott.tech.mud.mud_game.persistence.cache.PlayerStateCache;
 import com.scott.tech.mud.mud_game.persistence.service.InventoryService;
@@ -22,23 +21,17 @@ public class ShopService {
         this.stateCache = stateCache;
     }
 
-    public Shop getShop(Room room) {
-        return room == null ? null : room.getShop();
+    public Shop getShop(GameSession session) {
+        return session.currentShop();
     }
 
-    public void buy(GameSession session, Shop.Listing listing) {
+    public boolean buy(GameSession session, Shop.Listing listing) {
         Player player = session.getPlayer();
-        player.spendGold(listing.price());
+        if (listing.price() > 0 && !player.spendGold(listing.price())) return false;
         player.addToInventory(listing.item());
         inventoryService.saveInventory(player.getName().toLowerCase(Locale.ROOT), player.getInventory());
         stateCache.cache(session);
-    }
-
-    public boolean canAfford(GameSession session, Shop.Listing listing) {
-        return session != null
-                && session.getPlayer() != null
-                && listing != null
-                && session.getPlayer().getGold() >= listing.price();
+        return true;
     }
 
     public boolean alreadyOwns(GameSession session, Item item) {

@@ -88,7 +88,7 @@ class SmiteCommandTest {
         assertThat(targetSession.getPlayer().isDead()).isTrue();
         assertThat(targetSession.getPlayer().getInventory()).isEmpty();
         assertThat(room.getItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Axi's corpse");
         assertThat(result.getResponses()).hasSize(1);
         assertThat(result.getResponses().get(0).message()).contains("smite Axi");
@@ -157,11 +157,11 @@ class SmiteCommandTest {
         assertThat(result.getResponses().get(0).type()).isEqualTo(GameResponse.Type.ROOM_REFRESH);
         assertThat(result.getResponses().get(0).room()).isNotNull();
         assertThat(result.getResponses().get(0).room().items())
-                .extracting(GameResponse.RoomItemView::name)
+                .extracting(item -> item.name())
                 .containsExactly("Admin's corpse");
         assertThat(result.getResponses().get(0).message()).contains("divine judgment").contains("respawn");
         assertThat(room.getItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Admin's corpse");
         verify(broadcaster, never()).sendToSession(eq("admin-ws"), org.mockito.ArgumentMatchers.any());
     }

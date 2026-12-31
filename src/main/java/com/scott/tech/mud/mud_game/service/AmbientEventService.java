@@ -2,10 +2,10 @@ package com.scott.tech.mud.mud_game.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.scott.tech.mud.mud_game.config.WorldFiles;
 import com.scott.tech.mud.mud_game.ai.AiTextPolisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -43,7 +43,7 @@ public class AmbientEventService {
         this.textPolisher = textPolisher == null ? AiTextPolisher.noOp() : textPolisher;
         try {
             JsonNode root = objectMapper.readTree(
-                    new ClassPathResource(AMBIENT_EVENTS_PATH).getInputStream());
+                    WorldFiles.open(AMBIENT_EVENTS_PATH));
             loadZoneEvents(root);
             loadCompanionDialogue(root);
             loadTriggerChances(root);

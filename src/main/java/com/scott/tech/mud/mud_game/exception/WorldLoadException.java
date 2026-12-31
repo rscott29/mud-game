@@ -8,6 +8,8 @@ package com.scott.tech.mud.mud_game.exception;
  * than allowing it to run in a broken state.
  */
 public class WorldLoadException extends GameException {
+    @java.io.Serial
+    private static final long serialVersionUID = 1L;
 
     public WorldLoadException(String message) {
         super(message);

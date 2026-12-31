@@ -1,5 +1,7 @@
 package com.scott.tech.mud.mud_game.quest;
 
+import com.scott.tech.mud.mud_game.world.GameClock;
+
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -15,6 +17,9 @@ public class PlayerQuestState {
     /** IDs of quests the player has completed. */
     private final Set<String> completedQuests = ConcurrentHashMap.newKeySet();
     
+    /** Last completion day, kept separately so prerequisites retain lifetime history. */
+    private final Map<String, Long> dailyCompletionDays = new ConcurrentHashMap<>();
+
     /**
      * Tracks progress on an active quest.
      */
@@ -105,9 +110,25 @@ public class PlayerQuestState {
     
     // ----- Completion tracking -----
     
-    public void completeQuest(String questId) {
-        activeQuests.remove(questId);
-        completedQuests.add(questId);
+    synchronized boolean completeQuest(Quest quest) {
+        if (activeQuests.remove(quest.id()) == null) return false;
+        if (quest.daily()) dailyCompletionDays.put(quest.id(), GameClock.utcDay());
+        completedQuests.add(quest.id());
+        return true;
+    }
+
+    boolean completedToday(String questId) {
+        Long day = dailyCompletionDays.get(questId);
+        return day != null && day >= GameClock.utcDay();
+    }
+
+    public Map<String, Long> getDailyCompletionDays() {
+        return Map.copyOf(dailyCompletionDays);
+    }
+
+    public void restoreDailyCompletionDays(Map<String, Long> days) {
+        dailyCompletionDays.clear();
+        if (days != null) dailyCompletionDays.putAll(days);
     }
     
     public void failQuest(String questId) {
@@ -123,7 +144,8 @@ public class PlayerQuestState {
      * Also removes the quest from active quests if present.
      * @return true if the quest was completed and has been reset
      */
-    public boolean resetQuest(String questId) {
+    public synchronized boolean resetQuest(String questId) {
+        dailyCompletionDays.remove(questId);
         activeQuests.remove(questId);
         return completedQuests.remove(questId);
     }
@@ -139,6 +161,7 @@ public class PlayerQuestState {
      */
     public void restore(Set<String> completed, Map<String, ActiveQuest> active) {
         completedQuests.clear();
+        dailyCompletionDays.clear();
         activeQuests.clear();
         if (completed != null) completedQuests.addAll(completed);
         if (active != null) activeQuests.putAll(active);

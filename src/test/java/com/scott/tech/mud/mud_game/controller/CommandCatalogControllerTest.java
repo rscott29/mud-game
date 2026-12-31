@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Objects;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -26,15 +28,15 @@ class CommandCatalogControllerTest {
     @Test
     void returnsCommandsAndDataDrivenSocialActionsForGuests() {
         ResponseEntity<CommandCatalogController.CommandCatalogResponse> response = controller.getCommandCatalog(null);
+        var catalog = Objects.requireNonNull(response.getBody());
 
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().commands())
-                .extracting(CommandCatalogController.CommandView::canonicalName)
+        assertThat(catalog.commands())
+                .extracting(command -> command.canonicalName())
                 .contains("look", "who", "dance", "wave")
                 .doesNotContain("spawn", "teleport", "kick");
-        assertThat(response.getBody().commands())
-                .extracting(CommandCatalogController.CommandView::canonicalName)
+        assertThat(catalog.commands())
+                .extracting(command -> command.canonicalName())
                 .doesNotHaveDuplicates();
     }
 
@@ -44,10 +46,10 @@ class CommandCatalogControllerTest {
         when(accountStore.isGod("warden")).thenReturn(true);
 
         ResponseEntity<CommandCatalogController.CommandCatalogResponse> response = controller.getCommandCatalog(token);
+        var catalog = Objects.requireNonNull(response.getBody());
 
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().commands())
-                .extracting(CommandCatalogController.CommandView::canonicalName)
+        assertThat(catalog.commands())
+                .extracting(command -> command.canonicalName())
                 .contains("spawn", "teleport", "kick", "setmoderator");
         assertThat(response.getHeaders().getCacheControl()).contains("no-store");
         assertThat(response.getHeaders().getVary()).contains(CommandCatalogController.RECONNECT_TOKEN_HEADER);
@@ -59,23 +61,24 @@ class CommandCatalogControllerTest {
         when(accountStore.isGod("alice")).thenReturn(false);
 
         ResponseEntity<CommandCatalogController.CommandCatalogResponse> response = controller.getCommandCatalog(token);
+        var catalog = Objects.requireNonNull(response.getBody());
 
-        assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().commands())
-                .extracting(CommandCatalogController.CommandView::canonicalName)
+        assertThat(catalog.commands())
+                .extracting(command -> command.canonicalName())
                 .doesNotContain("spawn", "teleport", "kick");
     }
 
     @Test
     void marksContextualCommandsForNaturalLanguageDispatch() {
         ResponseEntity<CommandCatalogController.CommandCatalogResponse> response = controller.getCommandCatalog(null);
+        var catalog = Objects.requireNonNull(response.getBody());
 
-        CommandCatalogController.CommandView look = response.getBody().commands().stream()
+        CommandCatalogController.CommandView look = catalog.commands().stream()
                 .filter(command -> command.canonicalName().equals("look"))
                 .findFirst()
                 .orElseThrow();
 
-        CommandCatalogController.CommandView who = response.getBody().commands().stream()
+        CommandCatalogController.CommandView who = catalog.commands().stream()
                 .filter(command -> command.canonicalName().equals("who"))
                 .findFirst()
                 .orElseThrow();
@@ -87,8 +90,9 @@ class CommandCatalogControllerTest {
     @Test
     void exposesDirectionAliasesThroughTheUnifiedCatalog() {
         ResponseEntity<CommandCatalogController.CommandCatalogResponse> response = controller.getCommandCatalog(null);
+        var catalog = Objects.requireNonNull(response.getBody());
 
-        CommandCatalogController.CommandView go = response.getBody().commands().stream()
+        CommandCatalogController.CommandView go = catalog.commands().stream()
                 .filter(command -> command.canonicalName().equals("go"))
                 .findFirst()
                 .orElseThrow();

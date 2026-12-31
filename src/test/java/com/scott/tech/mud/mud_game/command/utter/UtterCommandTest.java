@@ -424,7 +424,7 @@ class UtterCommandTest {
                 var result = command.execute(session);
 
                 assertThat(player.getMana()).isEqualTo(14);
-                assertThat(encounter.getEffect(CombatEffectType.HUSH).map(CombatEffect::remainingTurns)).hasValue(2);
+                assertThat(encounter.getEffect(CombatEffectType.HUSH).map(effect -> effect.remainingTurns())).hasValue(2);
                 assertThat(result.getResponses().getFirst().message()).contains("wolf");
                 verify(combatLoopScheduler).startCombatLoop("hush-session");
         }

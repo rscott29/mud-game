@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ScheduledFuture;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -92,13 +93,13 @@ class PickupCommandTest {
         assertThat(response.type()).isEqualTo(GameResponse.Type.ROOM_UPDATE);
         assertThat(response.message()).contains("Practice Sword").contains("Quentor's corpse");
         assertThat(session.getPlayer().getInventory())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Practice Sword");
         assertThat(corpse.getContainedItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Luminescent Healing Moss");
         assertThat(room.getItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Quentor's corpse");
 
         verify(inventoryService).saveInventory(
@@ -133,11 +134,11 @@ class PickupCommandTest {
         assertThat(response.type()).isEqualTo(GameResponse.Type.ROOM_UPDATE);
         assertThat(response.message()).contains("Obi's Oath").contains("Obi's Tag");
         assertThat(session.getPlayer().getInventory())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactlyInAnyOrder("Obi's Oath", "Obi's Tag");
         assertThat(corpse.getContainedItems()).isEmpty();
         assertThat(room.getItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Quentor's corpse");
     }
 
@@ -244,7 +245,7 @@ class PickupCommandTest {
         GameResponse response = singleResponse(result);
         assertThat(response.type()).isEqualTo(GameResponse.Type.ROOM_UPDATE);
         assertThat(response.room()).isNotNull();
-        assertThat(response.room().npcs()).extracting(GameResponse.NpcView::id)
+        assertThat(response.room().npcs()).extracting(npcView -> npcView.id())
                 .contains("npc_pickup_guest" + Npc.INSTANCE_ID_DELIMITER + "1");
     }
 
@@ -255,10 +256,10 @@ class PickupCommandTest {
         GameSessionManager sessionManager = new GameSessionManager();
         sessionManager.register(session);
         java.util.List<ScheduledCall> scheduledCalls = new java.util.ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledCalls.add(new ScheduledCall(invocation.getArgument(0), invocation.getArgument(1)));
             return new NoOpScheduledFuture();
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         Item oath = new Item(
                 "item_obis_oath",
@@ -329,10 +330,10 @@ class PickupCommandTest {
         org.mockito.ArgumentCaptor<GameResponse> flavorResponses = org.mockito.ArgumentCaptor.forClass(GameResponse.class);
         verify(broadcaster, times(2)).sendRoomFlavorToSession(eq("session-1"), flavorResponses.capture());
         assertThat(flavorResponses.getAllValues())
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .containsOnly(GameResponse.Type.NARRATIVE_ECHO);
         assertThat(flavorResponses.getAllValues())
-                .extracting(GameResponse::message)
+                .extracting(response -> response.message())
                 .containsExactly(
                         "Obi watches Hero in stillness.",
                         "Obi bows low before Hero."
@@ -412,7 +413,7 @@ class PickupCommandTest {
         GameResponse response = singleResponse(result);
         assertThat(response.type()).isEqualTo(GameResponse.Type.ROOM_UPDATE);
         assertThat(response.room()).isNotNull();
-        assertThat(response.room().npcs()).extracting(GameResponse.NpcView::id)
+        assertThat(response.room().npcs()).extracting(npcView -> npcView.id())
                 .contains("npc_restless_wayfarer" + Npc.INSTANCE_ID_DELIMITER + "1");
         assertThat(session.getBlockedExitMessage("room_1", Direction.WEST)).isNotBlank();
         verify(broadcaster).broadcastToRoom(eq("room_1"), any(GameResponse.class), eq("session-1"));

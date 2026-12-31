@@ -8,7 +8,6 @@ import com.scott.tech.mud.mud_game.command.core.GameCommand;
 import com.scott.tech.mud.mud_game.config.ExperienceTableService;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.session.GameSession;
 import com.scott.tech.mud.mud_game.session.GameSessionManager;
 import com.scott.tech.mud.mud_game.websocket.WorldBroadcaster;
@@ -110,9 +109,7 @@ public class SmiteCommand implements GameCommand {
             .map(other -> other.getPlayer().getName())
             .toList();
 
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-            .map(Item::getId)
-            .collect(java.util.stream.Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         return GameResponse.roomRefresh(
             session.getCurrentRoom(),

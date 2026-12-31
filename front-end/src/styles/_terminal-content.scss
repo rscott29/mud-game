@@ -897,6 +897,47 @@
   gap: 8px;
 }
 
+.world-event {
+  margin: 10px 0;
+  padding: 12px 16px;
+  border-left: 3px solid #dc8853;
+  background: linear-gradient(105deg, rgba(158, 63, 25, 0.2), transparent);
+  line-height: 1.65;
+
+  strong {
+    color: #ffb784;
+    font-size: 0.9em;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  b { font-variant-numeric: tabular-nums; }
+  small { color: #e5ca93; }
+  .quest-meta { margin-top: 6px; }
+}
+
+.event-command,
+.quest-board-command {
+  color: #f0d293;
+  font-family: var(--font-mono);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  &:hover,
+  &:focus-visible {
+    color: #fff2cf;
+  }
+}
+
+.quest-meta .event-command,
+.quest-meta .quest-board-command {
+  padding: 5px 10px;
+  border: 1px solid rgba(214, 177, 115, 0.3);
+  border-radius: 6px;
+  background: rgba(214, 177, 115, 0.07);
+  font-size: 0.85em;
+}
+
 .quest-badge {
   display: inline-flex;
   align-items: center;

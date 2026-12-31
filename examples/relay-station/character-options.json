@@ -1,0 +1,11 @@
+{
+  "races": [
+    { "id": "human", "name": "Human", "aliases": ["human"] },
+    { "id": "android", "name": "Android", "aliases": ["android"] }
+  ],
+  "pronouns": [
+    { "id": "they_them", "label": "They/Them/Their", "subject": "they", "object": "them", "possessive": "their", "aliases": ["they", "they/them/their"] },
+    { "id": "he_him", "label": "He/Him/His", "subject": "he", "object": "him", "possessive": "his", "aliases": ["he", "he/him/his"] },
+    { "id": "she_her", "label": "She/Her/Her", "subject": "she", "object": "her", "possessive": "her", "aliases": ["she", "she/her/her"] }
+  ]
+}

@@ -6,24 +6,20 @@ import java.util.List;
 
 /**
  * Side effects triggered when a quest objective is completed.
+ *
+ * @param relocateItem Item to relocate to a random room after objective completes.
+ * @param encounter Runtime encounter to trigger immediately after the objective completes.
+ * @param startFollowing NPC ID to start following the player.
+ * @param stopFollowing NPC ID to stop following the player.
+ * @param addItems Items to add to player inventory when objective completes.
+ * @param dialogue Dialogue lines to show when this effect triggers.
  */
 public record ObjectiveEffects(
-        /** Item to relocate to a random room after objective completes. */
         RelocateItem relocateItem,
-
-    /** Runtime encounter to trigger immediately after the objective completes. */
-    Encounter encounter,
-        
-        /** NPC ID to start following the player. */
+        Encounter encounter,
         String startFollowing,
-        
-        /** NPC ID to stop following the player. */
         String stopFollowing,
-        
-        /** Items to add to player inventory when objective completes. */
         List<String> addItems,
-        
-        /** Dialogue lines to show when this effect triggers. */
         List<String> dialogue
 ) {
     public static final ObjectiveEffects NONE = new ObjectiveEffects(null, null, null, null, List.of(), List.of());
@@ -35,12 +31,12 @@ public record ObjectiveEffects(
 
     /**
      * Defines a spawned encounter that can temporarily lock room exits.
+     *
+     * @param spawnNpcs NPC template IDs to spawn as runtime instances in the current room.
+     * @param blockExits Exits to lock until the spawned enemies are defeated.
      */
     public record Encounter(
-            /** NPC template IDs to spawn as runtime instances in the current room. */
             List<String> spawnNpcs,
-
-            /** Exits to lock until the spawned enemies are defeated. */
             List<Direction> blockExits
     ) {
         public Encounter {
@@ -51,13 +47,15 @@ public record ObjectiveEffects(
     
     /**
      * Defines an item to relocate to a random room.
+     *
+     * @param itemId The item ID to relocate.
+     * @param targetRooms List of possible room IDs where the item can appear.
+     * @param description Optional description for the relocated instance.
      */
     public record RelocateItem(
-            /** The item ID to relocate. */
             String itemId,
-            
-            /** List of possible room IDs where the item can appear. */
-            List<String> targetRooms
+            List<String> targetRooms,
+            String description
     ) {
         public RelocateItem {
             targetRooms = targetRooms != null ? List.copyOf(targetRooms) : List.of();

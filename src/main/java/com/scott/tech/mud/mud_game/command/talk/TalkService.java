@@ -7,6 +7,7 @@ import com.scott.tech.mud.mud_game.model.NpcTextRenderer;
 import com.scott.tech.mud.mud_game.session.GameSession;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,19 +19,19 @@ public class TalkService {
     private static final String SENTIENT_SYSTEM_PROMPT =
             Messages.loadPrompt("prompts/talk-sentient-system.txt");
 
-    private final ChatClient chatClient;
+    private final @Nullable ChatClient chatClient;
     private final AiTextPolisher textPolisher;
 
     @Autowired
-    public TalkService(ChatClient.Builder chatClientBuilder, AiTextPolisher textPolisher) {
-        this(chatClientBuilder.build(), textPolisher);
+    public TalkService(@Nullable ChatClient.Builder builder, AiTextPolisher textPolisher) {
+        this(builder == null ? null : builder.build(), textPolisher);
     }
 
     TalkService(ChatClient chatClient) {
         this(chatClient, AiTextPolisher.noOp());
     }
 
-    TalkService(ChatClient chatClient, AiTextPolisher textPolisher) {
+    TalkService(@Nullable ChatClient chatClient, AiTextPolisher textPolisher) {
         this.chatClient = chatClient;
         this.textPolisher = textPolisher == null ? AiTextPolisher.noOp() : textPolisher;
     }
@@ -38,14 +39,24 @@ public class TalkService {
     public String buildDialogue(GameSession session, Npc npc) {
         String playerName = session.getPlayer().getName();
 
-        if (!npc.isSentient()) {
-            return nonSentientDialogue(npc, playerName);
+        var reputation = session.reputationRules();
+        if (reputation != null) {
+            int points = session.getPlayer().getReputation();
+            var greeting = reputation.greeting(npc.getId(), points);
+            if (greeting.isPresent()) {
+                return NpcTextRenderer.renderForPlayer(greeting.get(), npc, playerName)
+                        + "<br>" + reputation.summary(points);
+            }
         }
 
-        return sentientDialogue(npc, playerName);
+        if (!npc.isSentient() || chatClient == null) {
+            return templateDialogue(npc, playerName);
+        }
+
+        return sentientDialogue(chatClient, npc, playerName);
     }
 
-    private String nonSentientDialogue(Npc npc, String playerName) {
+    private String templateDialogue(Npc npc, String playerName) {
         List<String> templates = npc.getTalkTemplates();
         if (templates.isEmpty()) {
             return Messages.fmt("command.talk.npc_no_speech", "npc", npc.getName());
@@ -62,7 +73,7 @@ public class TalkService {
         );
     }
 
-    private String sentientDialogue(Npc npc, String playerName) {
+    private String sentientDialogue(ChatClient client, Npc npc, String playerName) {
         String personalityLine = (npc.getPersonality() != null && !npc.getPersonality().isBlank())
                 ? "Personality: " + npc.getPersonality()
                 : "";
@@ -76,11 +87,14 @@ public class TalkService {
                 "tone", toneLine);
 
         try {
-            String response = chatClient.prompt()
+            String response = client.prompt()
                     .system(systemPrompt)
                     .user(Messages.fmt("command.talk.sentient_user_message", "player", playerName))
                     .call()
                     .content();
+            if (response == null || response.isBlank()) {
+                return Messages.fmt("command.talk.npc_speech_failed", "npc", npc.getName());
+            }
             return npc.getName() + ": \"" + response.trim() + "\"";
         } catch (Exception e) {
             return Messages.fmt("command.talk.npc_speech_failed", "npc", npc.getName());

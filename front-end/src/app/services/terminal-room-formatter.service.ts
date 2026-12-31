@@ -136,7 +136,18 @@ export class TerminalRoomFormatterService {
   }
 
   private renderInlineNarrative(message: string): string {
-    return this.wrapInlineNarrative(renderMarkup(message));
+    return this.wrapInlineNarrative(this.renderRoomMarkup(message));
+  }
+
+  private renderRoomMarkup(message: string): string {
+    // Allow only exact game actions. The visible text is also the command.
+    return renderMarkup(message).replace(
+      /<code>(board(?: (?:read|accept) [1-9][0-9]*)?)<\/code>/g,
+      '<a href="#" class="quest-board-command" title="$1">$1</a>'
+    ).replace(
+      /<code>(event(?: join| leave)?|reputation|attack [a-zA-Z0-9_-]+)<\/code>/g,
+      '<a href="#" class="event-command" title="$1">$1</a>'
+    );
   }
 
   private renderNarrativeEcho(message: string): string {
@@ -179,7 +190,7 @@ export class TerminalRoomFormatterService {
             <h2 class="term-card__title">${escapeHtml(room.name)}</h2>
           </div>
         </div>
-        <div class="term-copy">${renderMarkup(room.description)}</div>
+        <div class="term-copy">${this.renderRoomMarkup(room.description)}</div>
         <div class="term-columns">
           <section class="term-section">
             <div class="term-section__title">Paths</div>
@@ -199,8 +210,8 @@ export class TerminalRoomFormatterService {
           </section>
         </div>
         ${this.renderShop(room.shop ?? null)}
-        ${leadText ? `<div class="term-inline-narrative">${renderMarkup(leadText)}</div>` : ''}
-        ${trailingText ? `<div class="term-inline-narrative">${renderMarkup(trailingText)}</div>` : ''}
+        ${leadText ? `<div class="term-inline-narrative">${this.renderRoomMarkup(leadText)}</div>` : ''}
+        ${trailingText ? `<div class="term-inline-narrative">${this.renderRoomMarkup(trailingText)}</div>` : ''}
       </section>
     `;
   }

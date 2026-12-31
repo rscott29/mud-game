@@ -5,7 +5,7 @@ title: World Loading And Runtime State
 
 # World loading and runtime state
 
-The world is not assembled manually in code. It is loaded from JSON resources, validated at startup, and then exposed through runtime services that can still apply temporary mutations while the server is live.
+The engine owns reusable rules and runtime state. The selected world owns its locations, NPCs, quests, dialogue, event definitions and balance. A world author should be able to replace the setting using the [world files](../content/world-data.md) with the same server and browser build.
 
 ```mermaid
 flowchart TD
@@ -27,9 +27,11 @@ flowchart TD
 
 ## Main entry points
 
-- `WorldLoader`: reads rooms, NPCs, and items from classpath resources and validates them
-- `WorldService`: owns the in-memory world registry used by the rest of the game
-- `src/main/resources/world/`: source of truth for rooms, NPCs, items, and related content data
+- `WorldFiles` resolves resources from the external folder selected by `MUD_WORLD_DIR` or the bundled `src/main/resources/world/` directory.
+- `WorldLoader` resolves rooms, NPCs and items, then checks optional activity definitions against those registries.
+- `WorldService` exposes the loaded definitions and manages runtime state.
+- `WorldEventService` creates temporary enemies, tracks participation and grants the rewards in the active definition.
+- `Messages` overlays the selected world's wording on shared engine strings.
 
 ## Load pipeline
 

@@ -89,7 +89,7 @@ class QuestProgressDispatcher implements QuestObjectiveProgressHandlerRegistry.L
                 .orElse(ObjectiveStartFeedback.NONE);
 
         QuestObjective effectiveFirst = resolveActiveObjective(player, questId)
-                .map(QuestProgressContext::objective)
+                .map(context -> context.objective())
                 .orElse(null);
 
         return new StartedQuestSnapshot(feedback, effectiveFirst);

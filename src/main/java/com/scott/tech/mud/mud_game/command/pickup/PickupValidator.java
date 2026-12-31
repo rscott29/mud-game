@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class PickupValidator {
@@ -45,9 +44,7 @@ public class PickupValidator {
             return List.of();
         }
 
-        Set<String> heldIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> heldIds = session.getPlayer().inventoryItemIds();
 
         return item.getRequiredItemIds().stream()
                 .filter(requiredId -> !heldIds.contains(requiredId))

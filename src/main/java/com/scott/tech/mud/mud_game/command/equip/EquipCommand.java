@@ -93,7 +93,7 @@ public class EquipCommand implements GameCommand {
         List<Item> items = session.getPlayer().getInventory();
         if (items.isEmpty()) return "";
         return items.stream()
-                .map(Item::getName)
+                .map(item -> item.getName())
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("");
     }

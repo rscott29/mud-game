@@ -45,6 +45,8 @@ public class InventoryItemEntity {
     // ── Composite primary-key class ───────────────────────────────────────────
 
     public static class InventoryItemId implements Serializable {
+        @java.io.Serial
+        private static final long serialVersionUID = 1L;
 
         private String username;
         private String itemId;

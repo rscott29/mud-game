@@ -8,6 +8,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
@@ -23,24 +25,31 @@ public class AiIntentResolver {
 
     private static final Logger log = LoggerFactory.getLogger(AiIntentResolver.class);
 
-    private static final String SYSTEM_PROMPT =
-            Messages.loadPrompt("prompts/ai-intent-system.txt")
-                    .replace("{commandGuide}", CommandRegistry.aiCommandGuide().strip());
+    private static final @NonNull String SYSTEM_PROMPT =
+            Messages.fmtTemplate(Messages.loadPrompt("prompts/ai-intent-system.txt"),
+                    "commandGuide", CommandRegistry.aiCommandGuide().strip());
 
     private static final String CONTEXT_TEMPLATE =
             Messages.loadPrompt("prompts/ai-intent-context.txt");
 
-    private final ChatClient chatClient;
+    private final @Nullable ChatClient chatClient;
 
-    public AiIntentResolver(ChatClient.Builder builder) {
-        this.chatClient = builder.build();
+    public AiIntentResolver(@Nullable ChatClient.Builder builder) {
+        this.chatClient = builder == null ? null : builder.build();
+        if (chatClient == null) {
+            log.info("Using local game rules and dialogue. Set GROQ_API_KEY to enable AI features.");
+        }
     }
 
     @Cacheable(value = "aiIntent", key = "#rawInput.trim().toLowerCase()")
     public CommandRequest resolve(String rawInput, Room room) {
+        ChatClient client = chatClient;
+        if (client == null) {
+            return fallback(rawInput);
+        }
         String userMessage = buildContextMessage(rawInput, room);
         try {
-            CommandRequest result = chatClient.prompt()
+            CommandRequest result = client.prompt()
                     .system(SYSTEM_PROMPT)
                     .user(userMessage != null ? userMessage : "")
                     .call()
@@ -82,7 +91,7 @@ public class AiIntentResolver {
         List<String> args = aiResult.getArgs() != null
                 ? aiResult.getArgs().stream()
                 .filter(arg -> arg != null && !arg.isBlank())
-                .map(String::trim)
+                .map(value -> value.trim())
                 .toList()
                 : List.of();
 

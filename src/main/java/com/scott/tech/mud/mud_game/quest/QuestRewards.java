@@ -4,15 +4,14 @@ import java.util.List;
 
 /**
  * Rewards granted upon quest completion.
+ *
+ * @param items Item IDs to add to the player's inventory.
+ * @param xp Experience points to award.
+ * @param gold Gold to award.
  */
 public record QuestRewards(
-        /** Item IDs to add to the player's inventory. */
         List<String> items,
-
-        /** Experience points to award. */
         int xp,
-
-        /** Gold to award. */
         int gold
 ) {
     public static final QuestRewards NONE = new QuestRewards(List.of(), 0, 0);

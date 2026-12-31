@@ -7,7 +7,6 @@ import com.scott.tech.mud.mud_game.config.ExperienceTableService;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
 import com.scott.tech.mud.mud_game.model.Direction;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.NpcTextRenderer;
 import com.scott.tech.mud.mud_game.model.Player;
@@ -150,9 +149,7 @@ public class MoveService {
                 .map(s -> s.getPlayer().getName())
                 .toList();
 
-        Set<String> inventoryItemIds = player.getInventory().stream()
-                .map(Item::getId)
-                .collect(java.util.stream.Collectors.toSet());
+        Set<String> inventoryItemIds = player.inventoryItemIds();
 
         GameResponse roomUpdate = GameResponse.roomUpdate(
                 nextRoom,

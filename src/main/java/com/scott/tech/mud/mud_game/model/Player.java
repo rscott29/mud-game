@@ -8,8 +8,11 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.stream.Collectors;
 
 public class Player {
 
@@ -17,16 +20,20 @@ public class Player {
     public static final int DEFAULT_MAX_MANA = 50;
     public static final int DEFAULT_MAX_MOVEMENT = 100;
 
-    private final String id;
-    private String name;
-    private String currentRoomId;
+    private static final String DEFAULT_TITLE = "Adventurer";
+    private static final String DEFAULT_RACE = "Human";
+    private static final String DEFAULT_CLASS = "Adventurer";
+
+    private final @NonNull String id;
+    private @NonNull String name;
+    private @NonNull String currentRoomId;
     private int level = 1;
-    private String title = "Adventurer";
-    private String race = "Human";
-    private String characterClass = "Adventurer";
-    private String pronounsSubject = "they";
-    private String pronounsObject = "them";
-    private String pronounsPossessive = "their";
+    private @NonNull String title = DEFAULT_TITLE;
+    private @NonNull String race = DEFAULT_RACE;
+    private @NonNull String characterClass = DEFAULT_CLASS;
+    private @NonNull String pronounsSubject = "they";
+    private @NonNull String pronounsObject = "them";
+    private @NonNull String pronounsPossessive = "their";
     private String description;
     private int health = DEFAULT_MAX_HEALTH;
     private int maxHealth = DEFAULT_MAX_HEALTH;
@@ -36,21 +43,22 @@ public class Player {
     private int maxMovement = DEFAULT_MAX_MOVEMENT;
     private int experience = 0;
     private int gold = 0;
+    private int reputation;
     private boolean god = false;
     private boolean moderator = false;
     private boolean resting = false;
     private int will = 0;
-    private final List<Item> inventory = new CopyOnWriteArrayList<>();
+    private final @NonNull List<Item> inventory = new CopyOnWriteArrayList<>();
     private final Map<EquipmentSlot, String> equippedItemIds = new EnumMap<>(EquipmentSlot.class);
-    private String recallRoomId;
-    private ModerationPreferences moderationPreferences = ModerationPreferences.defaults();
-    private final PlayerQuestState questState = new PlayerQuestState();
+    private @NonNull String recallRoomId;
+    private @NonNull ModerationPreferences moderationPreferences = ModerationPreferences.defaults();
+    private final @NonNull PlayerQuestState questState = new PlayerQuestState();
 
     public Player(String id, String name, String startRoomId) {
-        this.id            = id;
-        this.name          = name;
-        this.currentRoomId = startRoomId;
-        this.recallRoomId  = startRoomId;
+        this.id            = Objects.requireNonNull(id);
+        this.name          = Objects.requireNonNull(name);
+        this.currentRoomId = Objects.requireNonNull(startRoomId);
+        this.recallRoomId  = this.currentRoomId;
     }
 
     public @NonNull String getId()                 { return id; }
@@ -86,15 +94,24 @@ public class Player {
     public @NonNull String getModerationFilters()  { return moderationPreferences.serialize(); }
     public @NonNull PlayerQuestState getQuestState() { return questState; }
 
-    public void setName(String name)                     { this.name = name; }
-    public void setCurrentRoomId(String currentRoomId)   { this.currentRoomId = currentRoomId; }
+    public void setName(String name)                     { this.name = Objects.requireNonNull(name); }
+    public void setCurrentRoomId(String currentRoomId)   { this.currentRoomId = Objects.requireNonNull(currentRoomId); }
     public void setLevel(int level)                      { this.level = level; }
-    public void setTitle(String title)                   { this.title = title; }
-    public void setRace(String race)                     { this.race = race; }
-    public void setCharacterClass(String characterClass) { this.characterClass = CharacterClassNames.canonicalizeStoredClassName(characterClass); }
-    public void setPronounsSubject(String pronounsSubject){ this.pronounsSubject = pronounsSubject; }
-    public void setPronounsObject(String pronounsObject) { this.pronounsObject = pronounsObject; }
-    public void setPronounsPossessive(String pronounsPossessive) { this.pronounsPossessive = pronounsPossessive; }
+    public void setTitle(String title)                   { this.title = title == null ? DEFAULT_TITLE : title; }
+    public void setRace(String race)                     { this.race = race == null ? DEFAULT_RACE : race; }
+    public void setCharacterClass(String characterClass) {
+        String canonical = CharacterClassNames.canonicalizeStoredClassName(characterClass);
+        this.characterClass = canonical == null ? DEFAULT_CLASS : canonical;
+    }
+    public void setPronounsSubject(String value) {
+        this.pronounsSubject = value == null ? "they" : value;
+    }
+    public void setPronounsObject(String value) {
+        this.pronounsObject = value == null ? "them" : value;
+    }
+    public void setPronounsPossessive(String value) {
+        this.pronounsPossessive = value == null ? "their" : value;
+    }
     public void setDescription(String description)       { this.description = description; }
     public void setHealth(int health)                    { this.health = health; }
     public void setMaxHealth(int maxHealth)              { this.maxHealth = maxHealth; }
@@ -105,6 +122,8 @@ public class Player {
     public void setExperience(int experience)            { this.experience = experience; }
     public void addExperience(int xp)                    { this.experience += xp; }
     public void setGold(int gold)                        { this.gold = Math.max(0, gold); }
+    public int getReputation() { return reputation; }
+    public void setReputation(int points) { reputation = Math.max(0, points); }
     public void addGold(int gold) {
         if (gold > 0) {
             this.gold += gold;
@@ -122,7 +141,7 @@ public class Player {
     public void setResting(boolean resting)              { this.resting = resting; }
     public void setWill(int will)                        { this.will = will; }
     public void setEquippedWeaponId(String itemId)       { setEquippedItemId(EquipmentSlot.MAIN_WEAPON, itemId); }
-    public void setRecallRoomId(String recallRoomId)     { this.recallRoomId = recallRoomId; }
+    public void setRecallRoomId(String recallRoomId)     { this.recallRoomId = Objects.requireNonNull(recallRoomId); }
     public void setModerationPreferences(ModerationPreferences moderationPreferences) {
         this.moderationPreferences = moderationPreferences == null
                 ? ModerationPreferences.defaults()
@@ -130,6 +149,11 @@ public class Player {
     }
     public void setModerationFilters(String moderationFilters) {
         this.moderationPreferences = ModerationPreferences.fromSerialized(moderationFilters);
+    }
+
+    /** Snapshot of the item IDs held when building a room or inventory view. */
+    public Set<String> inventoryItemIds() {
+        return inventory.stream().map(item -> item.getId()).collect(Collectors.toSet());
     }
 
     /** Returns the currently equipped weapon, if any and still in inventory. */
@@ -159,7 +183,7 @@ public class Player {
 
         return equippedItemIds.entrySet().stream()
                 .filter(entry -> item.getId().equals(entry.getValue()))
-                .map(Map.Entry::getKey)
+                .map(entry -> entry.getKey())
                 .findFirst();
     }
 
@@ -291,9 +315,9 @@ public class Player {
      */
     public void setPronouns(Pronouns pronouns) {
         if (pronouns != null) {
-            this.pronounsSubject = pronouns.subject();
-            this.pronounsObject = pronouns.object();
-            this.pronounsPossessive = pronouns.possessive();
+            setPronounsSubject(pronouns.subject());
+            setPronounsObject(pronouns.object());
+            setPronounsPossessive(pronouns.possessive());
         }
     }
 

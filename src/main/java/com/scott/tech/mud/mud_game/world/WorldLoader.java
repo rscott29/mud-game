@@ -33,6 +33,7 @@ public class WorldLoader {
 
     private static final Logger log = LoggerFactory.getLogger(WorldLoader.class);
 
+    private final ObjectMapper objectMapper;
     private final NpcDataLoader npcDataLoader;
     private final ItemDataLoader itemDataLoader;
     private final RoomDataLoader roomDataLoader;
@@ -42,7 +43,9 @@ public class WorldLoader {
     public WorldLoader(NpcDataLoader npcDataLoader,
                        ItemDataLoader itemDataLoader,
                        RoomDataLoader roomDataLoader,
-                       WorldValidator worldValidator) {
+                       WorldValidator worldValidator,
+                       ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
         this.npcDataLoader = npcDataLoader;
         this.itemDataLoader = itemDataLoader;
         this.roomDataLoader = roomDataLoader;
@@ -57,7 +60,7 @@ public class WorldLoader {
         this(new NpcDataLoader(objectMapper),
                 new ItemDataLoader(objectMapper),
                 new RoomDataLoader(objectMapper),
-                new WorldValidator());
+                new WorldValidator(), objectMapper);
     }
 
     public WorldLoadResult load() throws Exception {
@@ -86,12 +89,14 @@ public class WorldLoader {
             throw new WorldLoadException("World data invalid. Fix errors above.");
         }
 
+        WorldActivities activities = WorldActivities.load(objectMapper, rooms, npcs);
         Map<String, String> npcRoomIndex = WorldValidator.buildNpcRoomIndex(rooms.values());
 
         log.info("World loaded: {} rooms, starting at '{}'. {} npcs, {} items",
                 rooms.size(), start, npcs.size(), items.size());
 
         return new WorldLoadResult(
+                activities,
                 Map.copyOf(rooms),
                 Map.copyOf(npcs),
                 Map.copyOf(items),

@@ -190,12 +190,12 @@ class AttackCommandTest {
 
         var result = command.execute(leader);
         String combinedMessages = result.getResponses().stream()
-                .map(GameResponse::message)
+                .map(response -> response.message())
                 .filter(message -> message != null && !message.isBlank())
                 .reduce("", (left, right) -> left + "\n" + right);
 
         assertThat(result.getResponses())
-                .extracting(GameResponse::message)
+                .extracting(response -> response.message())
                 .anyMatch(message -> message != null && message.contains("The traveler sinks to their knees"))
                 .anyMatch(message -> message != null && message.contains("Quest Complete"))
                 .anyMatch(message -> message != null && message.contains("50"))

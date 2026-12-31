@@ -280,11 +280,11 @@ class QuestServiceTest {
         player.setLevel(2);
 
         assertThat(service.getAvailableQuestsForNpc(player, "npc_giver"))
-                .extracting(Quest::id)
+                .extracting(quest -> quest.id())
                 .containsExactly("quest_intro");
         assertThat(service.getPrerequisiteMessage(player, gatedQuest)).contains("Quest quest_intro");
 
-        player.getQuestState().completeQuest("quest_intro");
+        player.getQuestState().restoreCompletedQuest("quest_intro");
 
         assertThat(service.getPrerequisiteMessage(player, gatedQuest)).contains("item_pass");
         assertThat(service.meetsPrerequisites(player, gatedQuest)).isFalse();
@@ -303,7 +303,7 @@ class QuestServiceTest {
 
     private QuestService questServiceWith(Quest... quests) throws Exception {
         Map<String, Quest> questMap = java.util.Arrays.stream(quests)
-                .collect(java.util.stream.Collectors.toMap(Quest::id, quest -> quest));
+                .collect(java.util.stream.Collectors.toMap(quest -> quest.id(), quest -> quest));
         when(questLoader.load()).thenReturn(questMap);
 
         QuestService service = new QuestService(questLoader, worldService, defendObjectiveRuntimeService);

@@ -224,6 +224,8 @@ public class ItemData {
 
     /** Accepts a plain JSON string or a JSON array of strings (joined with a space). */
     static class DescriptionDeserializer extends StdDeserializer<String> {
+        @java.io.Serial
+        private static final long serialVersionUID = 1L;
         DescriptionDeserializer() { super(String.class); }
 
         @Override

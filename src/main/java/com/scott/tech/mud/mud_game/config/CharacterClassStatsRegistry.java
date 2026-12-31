@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.model.CharacterClassNames;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -35,7 +34,7 @@ public class CharacterClassStatsRegistry {
         }
 
         this.byKey = Collections.unmodifiableMap(index);
-        this.classNames = loaded.classes().stream().map(ClassStats::name).toList();
+        this.classNames = loaded.classes().stream().map(stats -> stats.name()).toList();
     }
 
     public List<String> classNames() {
@@ -54,7 +53,7 @@ public class CharacterClassStatsRegistry {
     }
 
     private ClassStatsFile load(ObjectMapper objectMapper) {
-        try (InputStream is = new ClassPathResource(STATS_PATH).getInputStream()) {
+        try (InputStream is = WorldFiles.open(STATS_PATH)) {
             ClassStatsFile file = objectMapper.readValue(is, ClassStatsFile.class);
             if (file == null || file.classes() == null || file.classes().isEmpty()) {
                 throw new IllegalStateException("No classes defined in " + STATS_PATH);

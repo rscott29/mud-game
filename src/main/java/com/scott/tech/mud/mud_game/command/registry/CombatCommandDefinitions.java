@@ -47,7 +47,7 @@ final class CombatCommandDefinitions {
                 .aliases("utter", "cast", "spell")
                 .category(INTERACTION)
                 .usage("utter <spell> [target]")
-                .description("Cast a Whisperbinder utterance in combat")
+                .description("Cast an utterance in combat")
                 .creator(ctx -> new UtterCommand(
                         ctx.args(),
                         ctx.deps().utterValidator(),
@@ -67,7 +67,7 @@ final class CombatCommandDefinitions {
                 .aliases("strike", "ash", "ashen")
                 .category(INTERACTION)
                 .usage("strike <ability> [target]")
-                .description("Use an Ashen Knight strike ability in combat")
+                .description("Use a strike ability in combat")
                 .creator(ctx -> new StrikeCommand(
                         ctx.args(),
                         ctx.deps().strikeValidator(),

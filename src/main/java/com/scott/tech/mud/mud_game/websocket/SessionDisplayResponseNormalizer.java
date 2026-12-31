@@ -1,7 +1,6 @@
 package com.scott.tech.mud.mud_game.websocket;
 
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.model.SessionState;
 import com.scott.tech.mud.mud_game.quest.QuestService;
@@ -117,9 +116,7 @@ public class SessionDisplayResponseNormalizer {
                 .map(other -> other.getPlayer().getName())
                 .toList();
 
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         GameResponse roomUpdate = GameResponse.roomUpdate(
                 room,
@@ -145,9 +142,7 @@ public class SessionDisplayResponseNormalizer {
                 .map(other -> other.getPlayer().getName())
                 .toList();
 
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         Set<String> questNpcIds = questService == null
                 ? Set.of()
@@ -163,7 +158,7 @@ public class SessionDisplayResponseNormalizer {
                 session.getDiscoveredHiddenExits(room.getId()),
                 inventoryItemIds,
                 questNpcIds,
-                includeShop
+                includeShop ? session.currentShop() : null
         );
 
         return new GameResponse(

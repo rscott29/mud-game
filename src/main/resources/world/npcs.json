@@ -690,6 +690,24 @@
   "wander": null
 },
 {
+  "id": "npc_gate_raider",
+  "name": "Bandit Raider",
+  "description": "A masked rider in a patched leather coat swings a hooked blade at the East Gate's chains.",
+  "keywords": ["raider", "bandit", "bandit raider", "rider"],
+  "pronoun": "they",
+  "possessive": "their",
+  "talkTemplates": ["The raider raises a blade. There is no time to bargain."],
+  "combatTarget": true,
+  "respawns": false,
+  "maxHealth": 32,
+  "level": 2,
+  "xpReward": 0,
+  "goldReward": 0,
+  "minDamage": 2,
+  "maxDamage": 4,
+  "playerDeathEnabled": false
+},
+{
   "id": "npc_forest_wolf",
   "name": "Forest Wolf",
   "description": "A lean grey wolf with hungry yellow eyes and scarred muzzle. {pronounPossessiveCap} lips curl back to reveal yellowed fangs, a low growl rumbling from deep in {pronounPossessive} chest. This predator has clearly survived many battles.",

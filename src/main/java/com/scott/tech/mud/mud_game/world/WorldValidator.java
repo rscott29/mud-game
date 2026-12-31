@@ -47,8 +47,8 @@ final class WorldValidator {
 
     String resolveDefaultRecallRoomId(Map<String, Room> rooms, List<String> errors, String startRoomId) {
         List<String> defaultRecallRooms = rooms.values().stream()
-                .filter(Room::isDefaultRecallPoint)
-                .map(Room::getId)
+                .filter(room -> room.isDefaultRecallPoint())
+                .map(room -> room.getId())
                 .toList();
 
         if (defaultRecallRooms.size() > 1) {

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -47,7 +48,9 @@ class PlayerStateSnapshotMapperTest {
         sourcePlayer.setMaxMovement(120);
         sourcePlayer.setExperience(345);
         sourcePlayer.setGold(19);
+        sourcePlayer.setReputation(75);
         sourcePlayer.setRecallRoomId("town_square");
+        sourcePlayer.getQuestState().restoreDailyCompletionDays(Map.of("quest_intro", 20500L));
         sourcePlayer.getQuestState().restoreCompletedQuest("quest_intro");
         sourcePlayer.getQuestState().restoreActiveQuest("quest_wolves", "objective_defend", 2, 1);
 
@@ -92,6 +95,7 @@ class PlayerStateSnapshotMapperTest {
         PlayerStateSnapshotMapper.restore(restoredSession, snapshot);
 
         Player restoredPlayer = restoredSession.getPlayer();
+        assertThat(restoredPlayer.getQuestState().getDailyCompletionDays()).containsEntry("quest_intro", 20500L);
         assertThat(restoredPlayer.getCurrentRoomId()).isEqualTo("tavern");
         assertThat(restoredPlayer.getLevel()).isEqualTo(7);
         assertThat(restoredPlayer.getTitle()).isEqualTo("Veteran");
@@ -102,6 +106,7 @@ class PlayerStateSnapshotMapperTest {
         assertThat(restoredPlayer.getMaxHealth()).isEqualTo(110);
         assertThat(restoredPlayer.getExperience()).isEqualTo(345);
         assertThat(restoredPlayer.getGold()).isEqualTo(19);
+        assertThat(restoredPlayer.getReputation()).isEqualTo(75);
         assertThat(restoredPlayer.getRecallRoomId()).isEqualTo("town_square");
         assertThat(restoredPlayer.getInventory()).containsExactly(sword);
         assertThat(restoredPlayer.getEquippedWeaponId()).isEqualTo("iron_sword");

@@ -11,16 +11,15 @@ import com.scott.tech.mud.mud_game.session.GameSessionManager;
 import com.scott.tech.mud.mud_game.world.WorldService;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.TaskScheduler;
-import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -145,21 +144,21 @@ class WorldBroadcasterTest {
         broadcaster.register("session-1", ws);
 
         List<Runnable> scheduledTasks = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledTasks.add(invocation.getArgument(0));
             return mock(ScheduledFuture.class);
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         GameResponse response = GameResponse.narrative("Idle timeout.");
         broadcaster.kickSession("session-1", response, Duration.ofSeconds(4));
 
         verify(sender).send(ws, response);
-        verify(ws, never()).close(CloseStatus.NORMAL);
+        verify(ws, never()).close();
         assertThat(scheduledTasks).hasSize(1);
 
         scheduledTasks.getFirst().run();
 
-        verify(ws).close(CloseStatus.NORMAL);
+        verify(ws).close();
     }
 
     private static void registerPlayingSession(GameSessionManager sessionManager,

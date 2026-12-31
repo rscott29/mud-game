@@ -48,7 +48,7 @@ public class MagicCastingService {
 
     public ParsedMagicSkill parse(String characterClass, String defaultSkillId, List<String> args) {
         SkillDefinition defaultSkill = skillTableService.findSkill(characterClass, defaultSkillId)
-                .filter(SkillDefinition::isActive)
+                .filter(skill -> skill.isActive())
                 .orElseThrow(() -> new IllegalStateException("Missing active magic definition for skill '" + defaultSkillId + "'"));
 
         if (args == null || args.isEmpty()) {

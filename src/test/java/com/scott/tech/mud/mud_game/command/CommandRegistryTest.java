@@ -18,7 +18,7 @@ class CommandRegistryTest {
     @Test
     void creatorsAndMetadataStayInSync() {
         Set<String> metadataCommands = CommandRegistry.getAllCommands().stream()
-                .map(CommandMetadata::canonicalName)
+                .map(metadata -> metadata.canonicalName())
                 .collect(Collectors.toSet());
 
         Set<String> creatorCommands = StreamSupport.stream(CommandRegistry.registeredCommands().spliterator(), false)

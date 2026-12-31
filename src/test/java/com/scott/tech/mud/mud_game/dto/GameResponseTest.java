@@ -45,7 +45,7 @@ class GameResponseTest {
         assertThat(response.room().exits()).containsExactly("north", "south");
         assertThat(response.room().players()).containsExactly("Axi");
         assertThat(response.room().items())
-                .extracting(GameResponse.RoomItemView::name)
+                .extracting(item -> item.name())
                 .containsExactly("Lantern");
         assertThat(response.room().shop()).isNull();
     }

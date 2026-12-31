@@ -9,6 +9,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 class PlayerTest {
 
     @Test
+    void missingProfileFieldsRestorePlayerDefaults() {
+        Player player = new Player("p1", "Alice", "start");
+        player.setTitle(null);
+        player.setRace(null);
+        player.setCharacterClass(null);
+        player.setPronouns(new Pronouns(null, null, null, null));
+
+        assertThat(player.getTitle()).isEqualTo("Adventurer");
+        assertThat(player.getRace()).isEqualTo("Human");
+        assertThat(player.getCharacterClass()).isEqualTo("Adventurer");
+        assertThat(player.getPronouns()).isEqualTo(Pronouns.DEFAULT);
+    }
+
+    @Test
     void addToInventory_doesNotDuplicateItemIds() {
         Player player = new Player("p1", "Alice", "start");
         Item sword = new Item("item_sword", "Sword", "A sword", List.of("sword"), true, Rarity.COMMON);
@@ -48,7 +62,11 @@ class PlayerTest {
         player.addToInventory(sword);
         player.setEquippedWeaponId(sword.getId());
 
+        var beforeRemoval = player.inventoryItemIds();
         boolean removed = player.removeFromInventory(sword);
+
+        assertThat(beforeRemoval).containsExactly("item_sword");
+        assertThat(player.inventoryItemIds()).isEmpty();
 
         assertThat(removed).isTrue();
         assertThat(player.getEquippedWeaponId()).isNull();

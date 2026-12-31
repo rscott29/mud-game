@@ -8,6 +8,7 @@ import org.springframework.scheduling.TaskScheduler;
 
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
@@ -91,8 +92,8 @@ class NpcSceneManager {
         }
         try {
             ScheduledFuture<?> future = taskScheduler.schedule(
-                    resetTask,
-                    Instant.now().plusSeconds(scene.durationSeconds())
+                    Objects.requireNonNull(resetTask),
+                    Objects.requireNonNull(Instant.now().plusSeconds(scene.durationSeconds()))
             );
             if (future != null) {
                 resetFutures.put(scene.npcId(), future);

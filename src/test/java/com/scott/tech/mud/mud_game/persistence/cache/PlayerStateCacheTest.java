@@ -66,6 +66,26 @@ class PlayerStateCacheTest {
     }
 
     @Test
+    void dailyCompletionAndUnfinishedJobSurviveReloadFromDisk() {
+        Path file = tempDir.resolve("player-state-cache.json");
+        GameSession source = session("s1", "Alice", "town_hall");
+        var state = source.getPlayer().getQuestState();
+        state.restoreCompletedQuest("quest_daily_loft");
+        state.restoreDailyCompletionDays(Map.of("quest_daily_loft", 20500L));
+        state.startQuest("quest_daily_rope", "supply_rope");
+        new PlayerStateCache(file).cache(source);
+
+        PlayerStateCache reloaded = new PlayerStateCache(file);
+        reloaded.init();
+        GameSession target = session("s2", "Alice", "town_square");
+        PlayerStateSnapshotMapper.restore(target, reloaded.get("alice"));
+        var restored = target.getPlayer().getQuestState();
+        assertThat(restored.isQuestCompleted("quest_daily_loft")).isTrue();
+        assertThat(restored.getDailyCompletionDays()).containsEntry("quest_daily_loft", 20500L);
+        assertThat(restored.getActiveQuest("quest_daily_rope").getCurrentObjectiveId()).isEqualTo("supply_rope");
+    }
+
+    @Test
     void get_returnsCachedStateWhenCacheIsNewerThanDatabaseTimestamp() {
         Path cacheFile = tempDir.resolve("player-state-cache.json");
         PlayerStateCache cache = new PlayerStateCache(cacheFile);

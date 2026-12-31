@@ -99,7 +99,7 @@ class NpcRegistry {
 
     Collection<Npc> wandering() {
         return npcs.values().stream()
-                .filter(Npc::doesWander)
+                .filter(npc -> npc.doesWander())
                 .toList();
     }
 

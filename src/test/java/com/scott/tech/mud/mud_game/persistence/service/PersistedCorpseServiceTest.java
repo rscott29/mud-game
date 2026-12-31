@@ -15,6 +15,7 @@ import java.time.Instant;
 import java.util.EnumMap;
 import java.util.List;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -58,7 +59,7 @@ class PersistedCorpseServiceTest {
         assertThat(wilds.getItems()).hasSize(1);
         Item corpse = wilds.getItems().get(0);
         assertThat(corpse.getName()).isEqualTo("Hero's corpse");
-        assertThat(corpse.getContainedItems()).extracting(Item::getName).containsExactly("Practice Sword");
+        assertThat(corpse.getContainedItems()).extracting(item -> item.getName()).containsExactly("Practice Sword");
     }
 
     @Test
@@ -108,7 +109,7 @@ class PersistedCorpseServiceTest {
 
         assertThat(room.getItems()).isEmpty();
         verify(repository).delete(entity);
-        verify(repository, never()).save(any());
+        verify(repository, never()).save(mockArg(any()));
     }
 
     @Test
@@ -131,12 +132,12 @@ class PersistedCorpseServiceTest {
 
         service.persistNewCorpse(room, corpse, player.getName());
 
-        verify(repository).save(argThat(entity ->
+        verify(repository).save(mockArg(argThat(entity ->
                 entity.getRoomId().equals("wilds")
                         && entity.getOwnerName().equals("Hero")
                         && entity.getItemIds().equals("item_practice_sword")
                         && entity.getExpiresAt().isAfter(entity.getCreatedAt().plusSeconds(14 * 60))
                         && entity.getExpiresAt().isBefore(entity.getCreatedAt().plusSeconds(16 * 60))
-        ));
+        )));
     }
 }

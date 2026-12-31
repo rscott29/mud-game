@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Handles the combat-time side-effects of quest progress: applying objective/quest
@@ -185,9 +184,7 @@ class CombatQuestRewardNotifier {
     }
 
     private void sendRoomUpdate(GameSession session, Player player, Room currentRoom, List<String> narrative) {
-        Set<String> inventoryItemIds = player.getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = player.inventoryItemIds();
         String narrativeHtml = narrative.isEmpty() ? "" : String.join("<br>", narrative);
         broadcaster.sendToSession(
                 session.getSessionId(),

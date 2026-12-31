@@ -1,5 +1,6 @@
 package com.scott.tech.mud.mud_game.command;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.command.core.CommandResult;
 import com.scott.tech.mud.mud_game.command.shop.BuyCommand;
 import com.scott.tech.mud.mud_game.command.shop.ShopCommand;
@@ -16,6 +17,7 @@ import com.scott.tech.mud.mud_game.model.Rarity;
 import com.scott.tech.mud.mud_game.persistence.cache.PlayerStateCache;
 import com.scott.tech.mud.mud_game.persistence.service.InventoryService;
 import com.scott.tech.mud.mud_game.session.GameSession;
+import com.scott.tech.mud.mud_game.world.WorldLoader;
 import com.scott.tech.mud.mud_game.world.WorldService;
 import org.junit.jupiter.api.Test;
 
@@ -68,7 +70,7 @@ class ShopCommandTest {
         CommandResult result = new BuyCommand("rope", shopService, xpTables).execute(session);
 
         assertThat(player.getGold()).isEqualTo(12);
-        assertThat(player.getInventory()).extracting(Item::getId).containsExactly("item_travel_rope");
+        assertThat(player.getInventory()).extracting(item -> item.getId()).containsExactly("item_travel_rope");
         assertThat(result.getResponses()).hasSize(2);
         assertThat(result.getResponses().get(0).type()).isEqualTo(GameResponse.Type.INVENTORY_UPDATE);
         assertThat(result.getResponses().get(1).type()).isEqualTo(GameResponse.Type.ROOM_REFRESH);
@@ -97,6 +99,33 @@ class ShopCommandTest {
         assertThat(result.getResponses().getFirst().message()).contains("short by");
         assertThat(player.getInventory()).isEmpty();
         assertThat(player.getGold()).isEqualTo(3);
+    }
+
+    @Test
+    void friendlyDiscountAppliesToTheQuoteShortfallAndChargeWithoutChangingSharedStock() throws Exception {
+        WorldService world = mock(WorldService.class);
+        Room room = shopRoom();
+        when(world.getRoom("general_store")).thenReturn(room);
+        Player player = new Player("p1", "Alice", "general_store");
+        GameSession session = new GameSession("s1", player, world);
+        ShopService shops = new ShopService(mock(InventoryService.class), mock(PlayerStateCache.class));
+        var buy = new BuyCommand("rope", shops, mock(ExperienceTableService.class));
+
+        var activities = new WorldLoader(new ObjectMapper()).load().activities();
+        when(world.getActivities()).thenReturn(activities);
+        player.setReputation(99);
+        assertThat(shops.getShop(session).getListings().getFirst().price()).isEqualTo(8);
+        player.setReputation(100);
+        var quote = new ShopCommand(shops).execute(session).getResponses().getFirst();
+        assertThat(quote.message()).contains("5%");
+        assertThat(quote.room().shop().listings().getFirst().price()).isEqualTo(7);
+        player.setGold(6);
+        assertThat(buy.execute(session).getResponses().getFirst().message()).contains("7 gold", "short by 1");
+        assertThat(player.getInventory()).isEmpty();
+        player.setGold(7);
+        assertThat(buy.execute(session).getResponses().getLast().message()).contains("7 gold");
+        assertThat(player.getGold()).isZero();
+        assertThat(room.getShop().getListings().getFirst().price()).isEqualTo(8);
     }
 
     private Room shopRoom() {

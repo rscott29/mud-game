@@ -48,9 +48,9 @@ public class CombatStatsResolver {
         }
 
         int armor = player.getEquippedItems().values().stream()
-                .map(Item::getCombatStats)
+                .map(item -> item.getCombatStats())
                 .filter(stats -> stats.armor() > 0)
-                .mapToInt(Item.CombatStats::armor)
+                .mapToInt(stats -> stats.armor())
                 .sum();
 
         SkillTableService.PassiveBonuses passiveBonuses = skillTableService.getPassiveBonuses(

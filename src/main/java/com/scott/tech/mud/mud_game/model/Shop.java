@@ -63,6 +63,16 @@ public class Shop {
         return listings;
     }
 
+    /** Quote a personal price list without modifying the room's shared stock. */
+    public Shop discountedBy(int percent) {
+        if (percent == 0) return this;
+        if (percent < 0 || percent >= 100) throw new IllegalArgumentException("Invalid discount");
+        return new Shop(merchantNpcId, listings.stream()
+                .map(item -> new Listing(item.itemId(), item.item(), item.price() == 0 ? 0 :
+                        Math.max(1, (int) ((long) item.price() * (100 - percent) / 100))))
+                .toList());
+    }
+
     public boolean isEmpty() {
         return listings.isEmpty();
     }

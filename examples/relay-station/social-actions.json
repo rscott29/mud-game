@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "name": "salute",
+      "aliases": ["salute"],
+      "helpDescription": "Salute the crew.",
+      "selfMessage": "You salute the crew.",
+      "roomMessage": "{actor} salutes the crew."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "initialDelaySeconds": 3,
+  "defenses": [
+    {
+      "name": "Runaway loader",
+      "roomId": "bay",
+      "enemyId": "loader",
+      "attackKeyword": "drone",
+      "enemyCount": 1,
+      "capacity": 2,
+      "durationSeconds": 90,
+      "cooldownSeconds": 10,
+      "rewards": { "xp": 7, "gold": 12, "reputation": 8 },
+      "call": "Pax needs help shutting down a runaway drone.",
+      "directions": "Head east from the dock.",
+      "victory": "The freight tracks are clear.",
+      "failure": "The loading bay seals itself."
+    },
+    {
+      "name": "Dock lockdown",
+      "roomId": "dock",
+      "enemyId": "loader",
+      "attackKeyword": "drone",
+      "enemyCount": 2,
+      "capacity": 4,
+      "durationSeconds": 120,
+      "cooldownSeconds": 60,
+      "rewards": { "xp": 9, "gold": 15 },
+      "call": "Protect the pressure doors.",
+      "victory": "Lockdown lifted.",
+      "failure": "Departures are suspended."
+    }
+  ],
+  "reputation": {
+    "name": "Crew trust",
+    "ranks": [
+      { "points": 0, "name": "Visitor" },
+      { "points": 8, "name": "Crew", "discountPercent": 20 },
+      { "points": 30, "name": "Officer", "discountPercent": 25 }
+    ],
+    "merchantIds": ["chief"],
+    "greetings": [
+      { "npcId": "chief", "points": 1, "text": "Thanks for saving the cargo, {player}." },
+      { "npcId": "chief", "points": 30, "text": "Welcome aboard, officer." }
+    ]
+  }
+}

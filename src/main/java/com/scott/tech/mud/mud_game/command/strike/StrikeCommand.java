@@ -30,7 +30,6 @@ import com.scott.tech.mud.mud_game.world.WorldService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class StrikeCommand implements GameCommand {
 
@@ -377,9 +376,7 @@ public class StrikeCommand implements GameCommand {
         if (!narrative.isEmpty() || inventoryModified || roomStateChanged) {
             String narrativeHtml = narrative.isEmpty() ? "" : "<br><br>" + String.join("<br>", narrative);
             if (currentRoom != null) {
-                Set<String> inventoryItemIds = player.getInventory().stream()
-                        .map(Item::getId)
-                        .collect(Collectors.toSet());
+                Set<String> inventoryItemIds = player.inventoryItemIds();
                 responses.addFirst(GameResponse.roomUpdate(
                         currentRoom,
                         narrativeHtml,

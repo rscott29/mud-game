@@ -1,6 +1,7 @@
 package com.scott.tech.mud.mud_game.world;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.scott.tech.mud.mud_game.config.WorldFiles;
 import com.scott.tech.mud.mud_game.model.Direction;
 import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Npc;
@@ -8,7 +9,6 @@ import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.model.Shop;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -38,7 +38,7 @@ final class RoomDataLoader {
 
     RoomLoadResult load(Map<String, Npc> npcs, Map<String, Item> items, List<String> errors) throws Exception {
         WorldData worldData = objectMapper.readValue(
-                new ClassPathResource(ROOMS_FILE).getInputStream(), WorldData.class);
+                WorldFiles.open(ROOMS_FILE), WorldData.class);
 
         Map<String, Room> builtRooms = new HashMap<>();
 

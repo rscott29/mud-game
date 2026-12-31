@@ -9,10 +9,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
@@ -25,7 +28,7 @@ import java.util.regex.Pattern;
 public class PlayerTextModerator {
 
     private static final Logger log = LoggerFactory.getLogger(PlayerTextModerator.class);
-    private static final String SYSTEM_PROMPT =
+    private static final @NonNull String SYSTEM_PROMPT =
             Messages.loadPrompt("prompts/player-text-moderation-system.txt");
 
     private static final Pattern CODE_FENCE = Pattern.compile("^```(?:json)?\\s*|\\s*```$", Pattern.CASE_INSENSITIVE);
@@ -42,7 +45,7 @@ public class PlayerTextModerator {
             Pattern.CASE_INSENSITIVE
     );
 
-    private final ChatClient chatClient;
+    private final @Nullable ChatClient chatClient;
     private final ObjectMapper objectMapper;
     private final boolean enabled;
     /**
@@ -59,15 +62,15 @@ public class PlayerTextModerator {
     private final AiCircuitBreaker breaker = new AiCircuitBreaker(5, java.time.Duration.ofSeconds(30));
 
     @Autowired
-    public PlayerTextModerator(ObjectMapper objectMapper, ChatClient.Builder builder) {
-        this(objectMapper, builder.build(), true);
+    public PlayerTextModerator(ObjectMapper objectMapper, @Nullable ChatClient.Builder builder) {
+        this(objectMapper, builder == null ? null : builder.build(), true);
     }
 
     PlayerTextModerator(ChatClient chatClient) {
         this(new ObjectMapper(), chatClient, true);
     }
 
-    private PlayerTextModerator(ObjectMapper objectMapper, ChatClient chatClient, boolean enabled) {
+    private PlayerTextModerator(ObjectMapper objectMapper, @Nullable ChatClient chatClient, boolean enabled) {
         this.objectMapper = objectMapper;
         this.chatClient = chatClient;
         this.enabled = enabled;
@@ -91,9 +94,10 @@ public class PlayerTextModerator {
         return cache.get(cacheKey, key -> resolve(normalized));
     }
 
-    private Review resolve(String text) {
+    private Review resolve(@NonNull String text) {
         Review fallbackReview = fallback(text);
-        if (!fallbackReview.allowed()) {
+        ChatClient client = chatClient;
+        if (!fallbackReview.allowed() || client == null) {
             return fallbackReview;
         }
 
@@ -103,7 +107,7 @@ public class PlayerTextModerator {
         }
 
         try {
-            String raw = chatClient.prompt()
+            String raw = client.prompt()
                     .system(SYSTEM_PROMPT)
                     .user(text)
                     .call()
@@ -164,8 +168,8 @@ public class PlayerTextModerator {
         return Review.allow(ModerationCategory.SAFE, "No fallback rule matched");
     }
 
-    private static String normalizeInput(String text) {
-        return text == null ? "" : text.trim().replaceAll("\\s+", " ");
+    private static @NonNull String normalizeInput(String text) {
+        return text == null ? "" : Objects.requireNonNull(text.trim().replaceAll("\\s+", " "));
     }
 
     private static String normalizeForFallback(String text) {

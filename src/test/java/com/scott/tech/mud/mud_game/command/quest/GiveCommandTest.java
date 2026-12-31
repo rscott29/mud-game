@@ -89,9 +89,9 @@ class GiveCommandTest {
         assertThat(response.type()).isEqualTo(GameResponse.Type.NARRATIVE);
         assertThat(response.message()).contains("Obi's Collar Tag").contains("60 gold");
         assertThat(player.getGold()).isEqualTo(20);
-        assertThat(player.getInventory()).extracting(Item::getId).containsExactly("item_obis_tag");
+        assertThat(player.getInventory()).extracting(item -> item.getId()).containsExactly("item_obis_tag");
         assertThat(response.inventory()).isNotNull();
-        assertThat(response.inventory()).extracting(GameResponse.ItemView::id).containsExactly("item_obis_tag");
+        assertThat(response.inventory()).extracting(item -> item.id()).containsExactly("item_obis_tag");
         assertThat(response.playerStats()).isNotNull();
         assertThat(response.playerStats().gold()).isEqualTo(20);
     }
@@ -109,7 +109,7 @@ class GiveCommandTest {
         GameResponse response = result.getResponses().getFirst();
         assertThat(response.message()).contains("all four shards");
         assertThat(player.getGold()).isEqualTo(80);
-        assertThat(player.getInventory()).extracting(Item::getId)
+        assertThat(player.getInventory()).extracting(item -> item.getId())
                 .containsExactlyInAnyOrder("item_tag_shard_paw", "item_tag_shard_heart", "item_tag_shard_ball");
     }
 
@@ -128,7 +128,7 @@ class GiveCommandTest {
         GameResponse response = result.getResponses().getFirst();
         assertThat(response.message()).contains("60 gold");
         assertThat(player.getGold()).isEqualTo(25);
-        assertThat(player.getInventory()).extracting(Item::getId)
+        assertThat(player.getInventory()).extracting(item -> item.getId())
                 .containsExactlyInAnyOrder(
                         "item_tag_shard_paw",
                         "item_tag_shard_heart",

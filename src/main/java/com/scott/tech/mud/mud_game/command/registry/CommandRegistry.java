@@ -49,6 +49,9 @@ public final class CommandRegistry {
     public static final String RESPAWN = "respawn";
     public static final String EMOTE = "emote";
     public static final String QUEST = "quest";
+    public static final String EVENT = "event";
+    public static final String REPUTATION = "reputation";
+    public static final String BOARD = "board";
     public static final String ACCEPT = "accept";
     public static final String GIVE = "give";
     // God commands
@@ -64,7 +67,7 @@ public final class CommandRegistry {
 
     private static final List<CommandDefinition> ALL_DEFINITIONS = buildDefinitions();
     private static final List<CommandMetadata> ALL_COMMANDS = ALL_DEFINITIONS.stream()
-            .map(CommandDefinition::metadata)
+            .map(definition -> definition.metadata())
             .toList();
     private static final Map<String, String> ALIAS_MAP = buildAliasMap();
     private static final Map<String, CommandCreator> CREATOR_MAP = buildCreatorMap();
@@ -136,7 +139,7 @@ public final class CommandRegistry {
      */
     public static List<CommandMetadata> getGodCommands() {
         return ALL_COMMANDS.stream()
-                .filter(CommandMetadata::godOnly)
+                .filter(metadata -> metadata.godOnly())
                 .toList();
     }
 
@@ -154,9 +157,9 @@ public final class CommandRegistry {
         StringBuilder sb = new StringBuilder("Available commands:\n");
 
         Map<CommandCategory, List<CommandMetadata>> byCategory = ALL_COMMANDS.stream()
-                .filter(CommandMetadata::showInHelp)
+                .filter(metadata -> metadata.showInHelp())
                 .collect(Collectors.groupingBy(
-                        CommandMetadata::category,
+                        metadata -> metadata.category(),
                         LinkedHashMap::new,
                         Collectors.toList()
                 ));

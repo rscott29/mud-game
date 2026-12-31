@@ -2,6 +2,7 @@ package com.scott.tech.mud.mud_game.world;
 
 import java.time.Clock;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -46,6 +47,11 @@ public final class GameClock {
      */
     public static void setClock(Clock newClock) {
         clock = newClock == null ? Clock.systemDefaultZone() : newClock;
+    }
+
+    /** UTC calendar day since the Unix epoch, independent of server time zone. */
+    public static long utcDay() {
+        return clock.instant().atOffset(ZoneOffset.UTC).toLocalDate().toEpochDay();
     }
 
     public static Phase currentPhase() {

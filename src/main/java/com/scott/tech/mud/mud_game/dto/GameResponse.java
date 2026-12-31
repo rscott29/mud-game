@@ -195,6 +195,11 @@ public record GameResponse(
         return roomResponse(Type.ROOM_REFRESH, room, message, players, discoveredHiddenExits, excludeItemIds, includeShop);
     }
 
+    public static GameResponse shopRefresh(Room room, String message, Set<Direction> discovered, Shop shop) {
+        return new GameResponse(Type.ROOM_REFRESH, message,
+                RoomView.from(room, List.of(), discovered, Set.of(), Set.of(), shop));
+    }
+
     public static GameResponse welcome(String message, Room room) {
         return welcome(message, room, List.of(), Set.of());
     }
@@ -369,6 +374,12 @@ public record GameResponse(
                                     Set<String> excludeItemIds,
                                     Set<String> questNpcIds,
                                     boolean includeShop) {
+            return from(room, playerNames, discoveredHiddenExits, excludeItemIds, questNpcIds,
+                    includeShop ? room.getShop() : null);
+        }
+
+        public static RoomView from(Room room, List<String> playerNames, Set<Direction> discoveredHiddenExits,
+                                    Set<String> excludeItemIds, Set<String> questNpcIds, Shop priceList) {
             var exits = Stream.concat(
                     room.getExits().keySet().stream(),
                     room.getHiddenExits().keySet().stream()
@@ -386,7 +397,7 @@ public record GameResponse(
 
             var players = List.copyOf(playerNames);
 
-            ShopView shop = includeShop ? ShopView.from(room.getShop(), room) : null;
+            ShopView shop = ShopView.from(priceList, room);
 
             return new RoomView(
                     room.getId(),
@@ -409,7 +420,7 @@ public record GameResponse(
 
             String merchantName = room == null ? shop.getMerchantNpcId() : room.getNpcs().stream()
                     .filter(npc -> shop.getMerchantNpcId().equals(npc.getId()))
-                    .map(Npc::getName)
+                    .map(npc -> npc.getName())
                     .findFirst()
                     .orElse(shop.getMerchantNpcId());
 
@@ -461,7 +472,7 @@ public record GameResponse(
             return new ItemView(item.getId(), item.getName(), item.getDescription(),
                     item.getRarity().name().toLowerCase(),
                     isEquipped,
-                    equippedSlot.map(EquipmentSlot::displayName).orElse(null));
+                    equippedSlot.map(slot -> slot.displayName()).orElse(null));
         }
     }
 

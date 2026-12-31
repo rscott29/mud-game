@@ -60,16 +60,24 @@ public class CombatState {
         activeCombat.entrySet().removeIf(entry -> entry.getValue().encounter().getTarget().getId().equals(npc.getId()));
     }
 
+    /** Drop the encounter of a permanently despawned instance, including its unique ID. */
+    public void forgetInstance(String npcId) {
+        CombatEncounter encounter = encountersByNpcId.remove(npcId);
+        if (encounter != null) {
+            activeCombat.entrySet().removeIf(entry -> entry.getValue().encounter() == encounter);
+        }
+    }
+
     public Optional<CombatEngagement> getEngagement(String sessionId) {
         return Optional.ofNullable(activeCombat.get(sessionId));
     }
 
     public Optional<String> getCombatRoomId(String sessionId) {
-        return getEngagement(sessionId).map(CombatEngagement::roomId);
+        return getEngagement(sessionId).map(engagement -> engagement.roomId());
     }
 
     public Optional<CombatEncounter> getEncounter(String sessionId) {
-        return getEngagement(sessionId).map(CombatEngagement::encounter);
+        return getEngagement(sessionId).map(engagement -> engagement.encounter());
     }
 
     public Optional<CombatEncounter> getEncounterForNpc(Npc npc) {
@@ -87,7 +95,7 @@ public class CombatState {
     }
 
     public Optional<Npc> getCombatTarget(String sessionId) {
-        return getEncounter(sessionId).map(CombatEncounter::getTarget);
+        return getEncounter(sessionId).map(encounter -> encounter.getTarget());
     }
 
     public boolean isInCombat(String sessionId) {
@@ -101,7 +109,7 @@ public class CombatState {
 
     public boolean isTargetAlive(Npc npc) {
         return getEncounterForNpc(npc)
-                .map(CombatEncounter::isAlive)
+                .map(encounter -> encounter.isAlive())
                 .orElse(true);
     }
 
@@ -111,7 +119,7 @@ public class CombatState {
         }
         return activeCombat.entrySet().stream()
                 .filter(entry -> entry.getValue().encounter().getTarget().getId().equals(npc.getId()))
-                .map(Map.Entry::getKey)
+                .map(entry -> entry.getKey())
                 .collect(Collectors.toUnmodifiableSet());
     }
 

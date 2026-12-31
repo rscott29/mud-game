@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -53,10 +52,10 @@ public class CharacterCreationOptionsRegistry {
         }
 
         this.racesByKey = Map.copyOf(raceIndex);
-        this.raceNames = loaded.races().stream().map(RaceOption::name).toList();
+        this.raceNames = loaded.races().stream().map(race -> race.name()).toList();
         this.pronounsByKey = Map.copyOf(pronounIndex);
         this.pronounOptions = loaded.pronouns().stream()
-                .map(PronounPreset::toResponseOption)
+                .map(preset -> preset.toResponseOption())
                 .toList();
     }
 
@@ -105,7 +104,7 @@ public class CharacterCreationOptionsRegistry {
     }
 
     private CharacterCreationOptionsFile load(ObjectMapper objectMapper) {
-        try (InputStream is = new ClassPathResource(OPTIONS_PATH).getInputStream()) {
+        try (InputStream is = WorldFiles.open(OPTIONS_PATH)) {
             CharacterCreationOptionsFile file = objectMapper.readValue(is, CharacterCreationOptionsFile.class);
             validate(file);
             log.info("Loaded {} races and {} pronoun presets from {}",

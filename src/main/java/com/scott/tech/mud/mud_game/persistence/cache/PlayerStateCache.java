@@ -1,5 +1,6 @@
 package com.scott.tech.mud.mud_game.persistence.cache;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -191,6 +192,7 @@ public class PlayerStateCache {
             int maxMovement,
             int experience,
             Integer gold,
+            @JsonAlias("townReputation") int reputation,
             List<String> inventoryItemIds,
             String equippedWeaponId,
             String equippedItems,
@@ -198,6 +200,7 @@ public class PlayerStateCache {
             Instant cachedAt,
             List<CachedActiveQuest> activeQuests,
             List<String> completedQuests,
+            Map<String, Long> dailyCompletionDays,
             List<String> followingNpcIds,
             List<ActiveConsumableEffect> activeConsumableEffects
     ) {}

@@ -3,14 +3,12 @@ package com.scott.tech.mud.mud_game.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
@@ -44,7 +42,7 @@ public class GlobalSettingsRegistry {
     }
 
     static GlobalSettings loadSettings(ObjectMapper objectMapper, Path resourcesRoot) {
-        try (InputStream is = openResource(resourcesRoot, CONFIG_PATH)) {
+        try (InputStream is = WorldFiles.openUiAsset(resourcesRoot, CONFIG_PATH)) {
             GlobalSettingsFile file = objectMapper.readValue(is, GlobalSettingsFile.class);
             GlobalSettings settings = normalize(file);
             log.debug("Loaded global settings from {}", CONFIG_PATH);
@@ -57,14 +55,14 @@ public class GlobalSettingsRegistry {
 
     static FaviconAsset loadFavicon(ObjectMapper objectMapper, Path resourcesRoot) {
         GlobalSettings settings = loadSettings(objectMapper, resourcesRoot);
-        try (InputStream is = openResource(resourcesRoot, settings.faviconPath())) {
+        try (InputStream is = WorldFiles.openUiAsset(resourcesRoot, settings.faviconPath())) {
             return new FaviconAsset(
                     is.readAllBytes(),
                     MediaTypeFactory.getMediaType(settings.faviconPath()).orElse(MediaType.APPLICATION_OCTET_STREAM)
             );
         } catch (IOException | RuntimeException e) {
             log.warn("Failed to load favicon '{}': {}. Falling back to default favicon.", settings.faviconPath(), e.getMessage());
-            try (InputStream is = openResource(resourcesRoot, DEFAULT_FAVICON_PATH)) {
+            try (InputStream is = WorldFiles.openUiAsset(resourcesRoot, DEFAULT_FAVICON_PATH)) {
                 return new FaviconAsset(
                         is.readAllBytes(),
                         MediaTypeFactory.getMediaType(DEFAULT_FAVICON_PATH).orElse(MediaType.APPLICATION_OCTET_STREAM)
@@ -110,23 +108,6 @@ public class GlobalSettingsRegistry {
 
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
-    }
-
-    private static InputStream openResource(Path resourcesRoot, String resourcePath) throws IOException {
-        Path sourcePath = resolveSourcePath(resourcesRoot, resourcePath);
-        if (Files.isRegularFile(sourcePath)) {
-            return Files.newInputStream(sourcePath);
-        }
-        return new ClassPathResource(resourcePath).getInputStream();
-    }
-
-    private static Path resolveSourcePath(Path resourcesRoot, String resourcePath) {
-        Path normalizedRoot = resourcesRoot.toAbsolutePath().normalize();
-        Path resolvedPath = normalizedRoot.resolve(Path.of(resourcePath)).normalize();
-        if (!resolvedPath.startsWith(normalizedRoot)) {
-            throw new IllegalStateException("Global settings resource path escapes resources root: " + resourcePath);
-        }
-        return resolvedPath;
     }
 
     public record GlobalSettings(String title, String faviconPath, DeathSettings death) {}

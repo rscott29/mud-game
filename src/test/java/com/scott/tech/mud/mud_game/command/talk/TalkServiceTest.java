@@ -1,21 +1,43 @@
 package com.scott.tech.mud.mud_game.command.talk;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.ai.AiTextPolisher;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.session.GameSession;
+import com.scott.tech.mud.mud_game.world.WorldLoader;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
 
 import java.util.List;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class TalkServiceTest {
+
+    @Test
+    void holtRemembersDefendersAndQuotesTheirCurrentStanding() throws Exception {
+        Player player = new Player("hero", "Alice", "gate");
+        var session = mock(GameSession.class);
+        var activities = new WorldLoader(new ObjectMapper()).load().activities();
+        when(session.reputationRules()).thenReturn(activities.reputation());
+        when(session.getPlayer()).thenReturn(player);
+        Npc holt = mock(Npc.class);
+        when(holt.getId()).thenReturn("npc_gatewarden_holt");
+        when(holt.getTalkTemplates()).thenReturn(List.of("Quiet roads today."));
+        var talk = new TalkService(mock(ChatClient.class));
+        assertThat(talk.buildDialogue(session, holt)).isEqualTo("Quiet roads today.");
+        player.setReputation(25);
+        assertThat(talk.buildDialogue(session, holt)).contains("recognizes you", "75 more");
+        player.setReputation(125);
+        assertThat(talk.buildDialogue(session, holt)).contains("Friendly (+125)", "Merchant discount: 5%");
+    }
 
     @Test
     void nonSentientDialogueRunsThroughTextPolisherBeforePlaceholderReplacement() {
@@ -127,13 +149,11 @@ class TalkServiceTest {
     @Test
     void humorousSentientDialogueAddsToneHintToPrompt() {
         ChatClient chatClient = mock(ChatClient.class);
-        ChatClient.ChatClientRequestSpec requestSpec = mock(ChatClient.ChatClientRequestSpec.class);
+        ChatClient.ChatClientRequestSpec requestSpec = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
         ChatClient.CallResponseSpec callSpec = mock(ChatClient.CallResponseSpec.class);
         AiTextPolisher textPolisher = mock(AiTextPolisher.class);
 
         when(chatClient.prompt()).thenReturn(requestSpec);
-        when(requestSpec.system(org.mockito.ArgumentMatchers.anyString())).thenReturn(requestSpec);
-        when(requestSpec.user(org.mockito.ArgumentMatchers.anyString())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callSpec);
         when(callSpec.content()).thenReturn("Naturally. I would never miss a chance for a good line.");
 
@@ -175,7 +195,7 @@ class TalkServiceTest {
         assertThat(result).startsWith("Keeper: ");
 
         ArgumentCaptor<String> systemPrompt = ArgumentCaptor.forClass(String.class);
-        verify(requestSpec).system(systemPrompt.capture());
+        verify(requestSpec).system(mockArg(systemPrompt.capture()));
         assertThat(systemPrompt.getValue()).contains("Tone: Lightly funny, playful, and charming when appropriate.");
     }
 }

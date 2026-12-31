@@ -13,7 +13,6 @@ import com.scott.tech.mud.mud_game.session.GameSession;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Drops an item from the player's inventory into their current room.
@@ -64,9 +63,7 @@ public class DropCommand implements GameCommand {
                 .toList();
 
         // Build inventory item IDs to exclude from room view
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         Room room = session.getCurrentRoom();
         String playerName = session.getPlayer().getName();
@@ -104,7 +101,7 @@ public class DropCommand implements GameCommand {
     /** Returns a comma-separated list of item names in the player's inventory. */
     private String describeInventory(GameSession session) {
         return session.getPlayer().getInventory().stream()
-                .map(Item::getName)
+                .map(item -> item.getName())
                 .limit(5)  // Cap at 5 items to avoid verbose output
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("");

@@ -7,6 +7,8 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
+import java.time.Clock;
+
 /**
  * Enables Spring's task scheduling and exposes a named {@link TaskScheduler} bean
  * used by game-event components such as {@link com.scott.tech.mud.mud_game.event.NpcWanderScheduler}.
@@ -18,6 +20,11 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 @EnableScheduling
 @EnableAsync
 public class SchedulingConfig {
+
+    @Bean
+    public Clock clock() {
+        return Clock.systemUTC();
+    }
 
     @Bean
     public TaskScheduler taskScheduler() {

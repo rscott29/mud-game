@@ -19,12 +19,12 @@ class WhisperbinderLegacyAliasTest {
         assertThat(classStatsRegistry.findByName("mage"))
                 .isPresent()
                 .get()
-                .extracting(CharacterClassStatsRegistry.ClassStats::id, CharacterClassStatsRegistry.ClassStats::name)
+                .extracting(stats -> stats.id(), stats -> stats.name())
                 .containsExactly("whisperbinder", "Whisperbinder");
         assertThat(experienceTableService.getMaxLevel("mage"))
                 .isEqualTo(experienceTableService.getMaxLevel("whisperbinder"));
         assertThat(skillTableService.getUnlockedSkills("mage", 15))
-                .extracting(SkillTableService.SkillDefinition::name)
+                .extracting(skill -> skill.name())
             .containsExactly("Whisper of Doubt", "Trace the Echo", "Lingering Phrase", "Name the Wound", "Sever the Name", "Hush", "Quiet Reserve");
     }
 

@@ -102,7 +102,9 @@ public class GiveCommand implements GameCommand {
             QuestProgressResult result = questResult.get();
             QuestResponseData responseData = buildQuestProgressResponses(session, result);
             responses.addAll(responseData.responses());
-            inventoryModified = responseData.inventoryModified();
+            // The quest handler can consume the delivery before response effects run.
+            inventoryModified = responseData.inventoryModified() || !player.getInventory().contains(item)
+                    || !result.rewardItems().isEmpty();
             
             // Handle completion effects
             if (result.effects() != null && result.effects().revealHiddenExit() != null) {
@@ -283,12 +285,10 @@ public class GiveCommand implements GameCommand {
                                 Item itemToRelocate = foundItem.get();
                                 player.removeFromInventory(itemToRelocate);
                                 
-                                // Add humorous slobber description for the child's ball
-                                if ("item_childs_ball".equals(itemToRelocate.getId())) {
-                                    itemToRelocate = itemToRelocate.withDescription(
-                                            "A slobber-soaked worn leather ball. It's been thoroughly enjoyed by a certain golden Labrador.");
+                                if (relocate.description() != null && !relocate.description().isBlank()) {
+                                    itemToRelocate = itemToRelocate.withDescription(relocate.description());
                                 }
-                                
+
                                 targetRoom.addItem(itemToRelocate);
                                 inventoryModified = true;
                             }
@@ -316,9 +316,7 @@ public class GiveCommand implements GameCommand {
                 // Create room update with narrative embedded
                 if (!narrative.isEmpty()) {
                     String narrativeHtml = "<br><br>" + String.join("<br>", narrative);
-                    Set<String> inventoryItemIds = player.getInventory().stream()
-                            .map(Item::getId)
-                            .collect(java.util.stream.Collectors.toSet());
+                    Set<String> inventoryItemIds = player.inventoryItemIds();
                     responses.add(GameResponse.roomUpdate(
                             currentRoom, 
                             narrativeHtml, 
@@ -355,9 +353,7 @@ public class GiveCommand implements GameCommand {
                 // Create room update with narrative embedded
                 if (!narrative.isEmpty()) {
                     String narrativeHtml = "<br><br>" + String.join("<br>", narrative);
-                    Set<String> inventoryItemIds = player.getInventory().stream()
-                            .map(Item::getId)
-                            .collect(java.util.stream.Collectors.toSet());
+                    Set<String> inventoryItemIds = player.inventoryItemIds();
                     responses.add(GameResponse.roomUpdate(
                             currentRoom,
                             narrativeHtml,

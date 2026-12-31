@@ -417,6 +417,7 @@
                 "onComplete": {
                     "relocateItem": {
                         "itemId": "item_childs_ball",
+                        "description": "A slobber-soaked worn leather ball. It's been thoroughly enjoyed by a certain golden Labrador.",
                         "targetRooms": [
                             "tavern",
                             "alchemist",
@@ -450,6 +451,7 @@
                 "onComplete": {
                     "relocateItem": {
                         "itemId": "item_childs_ball",
+                        "description": "A slobber-soaked worn leather ball. It's been thoroughly enjoyed by a certain golden Labrador.",
                         "targetRooms": [
                             "graveyard",
                             "watchtower",
@@ -678,5 +680,108 @@
                 }
             ]
         }
+    },
+    {
+        "id": "quest_daily_loft",
+        "name": "A Bed for the Night",
+        "giver": "item_town_notice_board",
+        "daily": true,
+        "description": "The last coach is due. Mira needs a count of dry beds before she promises anyone a room at the Rusty Flagon.",
+        "recommendedLevel": 1,
+        "startDialogue": [
+            "A corner of the notice smells faintly of spilled ale. <em>Upstairs at the Rusty Flagon, west of Town Square. Check the mattresses by the window first. — Mira</em>"
+        ],
+        "objectives": [
+            {
+                "id": "check_loft",
+                "type": "VISIT",
+                "target": "tavern_loft",
+                "description": "Go up to the Tavern Loft at the Rusty Flagon Inn",
+                "onComplete": {
+                    "dialogue": ["Three beds are dry. A steady drip from the window has claimed the fourth. Go down and <strong>talk mira</strong>."]
+                }
+            },
+            {
+                "id": "tell_mira",
+                "type": "TALK_TO",
+                "target": "npc_innkeeper_mira",
+                "description": "Report the bed count to Innkeeper Mira downstairs",
+                "requiresPrevious": true
+            }
+        ],
+        "rewards": { "xp": 12, "gold": 10 },
+        "completionDialogue": [
+            "Mira chalks a three on the slate. \"And a bucket for the fourth. Glad I asked.\" She counts your pay onto the bar."
+        ]
+    },
+    {
+        "id": "quest_daily_rope",
+        "name": "A Fresh Lead",
+        "giver": "item_town_notice_board",
+        "daily": true,
+        "description": "Stablehand Elsie needs a coil of Travel Rope for the pack ponies. The General Store sells it for 8 gold. Your payment includes the cost of the rope.",
+        "recommendedLevel": 1,
+        "startDialogue": [
+            "A frayed knot hangs from the notice. <em>One coil, please. The ponies have been at it again. — Elsie</em>",
+            "Use <strong>buy rope</strong> at the General Store east of Town Market, then <strong>give rope to elsie</strong> at the South Stable, south of the inn."
+        ],
+        "objectives": [
+            {
+                "id": "supply_rope",
+                "type": "DELIVER_ITEM",
+                "target": "npc_stablehand_elsie",
+                "itemId": "item_travel_rope",
+                "consumeItem": true,
+                "description": "Give Travel Rope from the General Store to Elsie at the South Stable"
+            }
+        ],
+        "rewards": { "xp": 15, "gold": 20 },
+        "completionDialogue": [
+            "Elsie hangs the coil well above the reach of a curious grey muzzle. \"That ought to last us till tomorrow.\""
+        ]
+    },
+    {
+        "id": "quest_daily_patrol",
+        "name": "Forest Patrol",
+        "giver": "item_town_notice_board",
+        "daily": true,
+        "description": "Carters keep spotting a light in the boarded cottage. Check the house and follow the tracks to the Forest Edge, then take your findings to Clerk Elin.",
+        "prerequisites": { "minLevel": 2, "completedQuests": ["quest_road_report"] },
+        "recommendedLevel": 2,
+        "startDialogue": [
+            "Elin has marked the cottage on a scrap of a toll map. Follow the road east from East Gate, then turn south to the Abandoned House."
+        ],
+        "objectives": [
+            {
+                "id": "inspect_house",
+                "type": "VISIT",
+                "target": "abandoned_house",
+                "description": "Check the Abandoned House south of Frontier Road",
+                "onComplete": {
+                    "dialogue": ["Tiny waxy tracks cross the sill. They lead north to the road and east to the Forest Edge."]
+                }
+            },
+            {
+                "id": "trace_light",
+                "type": "VISIT",
+                "target": "forest_edge",
+                "requiresPrevious": true,
+                "description": "Follow the tracks to the Forest Edge",
+                "onComplete": {
+                    "dialogue": ["A beetle the size of a copper coin unfolds its wings. For a moment the whole hedge shines like a lantern. Take the news back to Clerk Elin in Town Hall."]
+                }
+            },
+            {
+                "id": "report_patrol",
+                "type": "TALK_TO",
+                "target": "npc_town_clerk_elin",
+                "requiresPrevious": true,
+                "description": "Report the source of the light to Clerk Elin in Town Hall"
+            }
+        ],
+        "rewards": { "xp": 25, "gold": 20 },
+        "completionDialogue": [
+            "Elin crosses out <em>suspected smugglers</em> and writes <em>beetles</em> in a very small hand. \"I'll tell the carters. See you on the next round.\""
+        ]
     }
 ]

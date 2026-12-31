@@ -7,11 +7,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.Set;
-import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -29,11 +30,11 @@ public class AiTextPolisher {
             Pattern.compile("\\{[a-zA-Z][a-zA-Z0-9_]*}|<<[A-Z_]+>>");
 
     private static final Logger log = LoggerFactory.getLogger(AiTextPolisher.class);
-    private static final String SYSTEM_PROMPT =
+    private static final @NonNull String SYSTEM_PROMPT =
             Messages.loadPrompt("prompts/ai-text-polisher-system.txt");
 
-    private final ChatClient chatClient;
-    private final boolean enabled;
+    private final @Nullable ChatClient chatClient;
+
     /**
      * Bounded LRU cache; entries expire 1h after write to keep memory and staleness in check.
      */
@@ -48,21 +49,16 @@ public class AiTextPolisher {
     private final AiCircuitBreaker breaker = new AiCircuitBreaker(5, java.time.Duration.ofSeconds(30));
 
     @Autowired
-    public AiTextPolisher(ChatClient.Builder builder) {
-        this(builder.build(), true);
+    public AiTextPolisher(@Nullable ChatClient.Builder builder) {
+        this(builder == null ? null : builder.build());
     }
 
-    AiTextPolisher(ChatClient chatClient) {
-        this(chatClient, true);
-    }
-
-    private AiTextPolisher(ChatClient chatClient, boolean enabled) {
+    AiTextPolisher(@Nullable ChatClient chatClient) {
         this.chatClient = chatClient;
-        this.enabled = enabled;
     }
 
     public static AiTextPolisher noOp() {
-        return new AiTextPolisher(null, false);
+        return new AiTextPolisher((ChatClient) null);
     }
 
     public String polish(String text, Style style) {
@@ -72,22 +68,22 @@ public class AiTextPolisher {
     public String polish(String text, Style style, Tone tone) {
         String normalized = normalizeInput(text);
         Tone resolvedTone = tone == null ? Tone.DEFAULT : tone;
-        if (normalized.isEmpty() || style == null || !enabled) {
+        if (normalized.isEmpty() || style == null || chatClient == null) {
             return normalized;
         }
 
-        return cache.get(new CacheKey(style, resolvedTone, normalized), this::resolve);
+        return cache.get(new CacheKey(style, resolvedTone, normalized), key -> resolve(chatClient, key));
     }
 
-    private String resolve(CacheKey key) {
+    private String resolve(ChatClient client, CacheKey key) {
         if (!breaker.allowRequest()) {
             log.debug("AI text polish circuit open; returning original text for style={} tone={}",
                     key.style(), key.tone());
             return key.text();
         }
         try {
-            String candidate = chatClient.prompt()
-                    .system(SYSTEM_PROMPT)
+            String candidate = client.prompt()
+                    .system(Messages.fmtTemplate(SYSTEM_PROMPT, "worldStyle", Messages.get("world.style")))
                     .user(buildUserMessage(key.style(), key.tone(), key.text()))
                     .call()
                     .content();
@@ -109,7 +105,7 @@ public class AiTextPolisher {
         return key.text();
     }
 
-    private static String buildUserMessage(Style style, Tone tone, String text) {
+    private static @NonNull String buildUserMessage(Style style, Tone tone, String text) {
         return "Style guidance: " + style.promptHint() + "\n"
                 + "Tone guidance: " + tone.promptHint() + "\n"
                 + "Original text: " + text;
@@ -142,7 +138,7 @@ public class AiTextPolisher {
     private static Set<String> extractTokens(String text) {
         return PLACEHOLDER_TOKEN.matcher(text)
                 .results()
-                .map(MatchResult::group)
+                .map(match -> match.group())
                 .collect(Collectors.toCollection(java.util.LinkedHashSet::new));
     }
 

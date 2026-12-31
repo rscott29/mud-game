@@ -59,7 +59,7 @@ public class AccountStore {
 
     @Transactional(readOnly = true)
     public boolean exists(String username) {
-        return accountRepository.existsById(username.toLowerCase());
+        return accountRepository.existsById(AccountEntity.usernameKey(username));
     }
 
     /**
@@ -68,7 +68,7 @@ public class AccountStore {
      * the enclosing transaction.
      */
     public boolean isLocked(String username) {
-        return accountRepository.findById(username.toLowerCase())
+        return accountRepository.findById(AccountEntity.usernameKey(username))
                 .map(account -> {
                     if (account.getLockedUntil() == null) return false;
                     if (Instant.now().isBefore(account.getLockedUntil())) return true;
@@ -83,7 +83,7 @@ public class AccountStore {
     /** Seconds remaining on the lock, or 0 if not locked / account not found. */
     @Transactional(readOnly = true)
     public long lockRemainingSeconds(String username) {
-        return accountRepository.findById(username.toLowerCase())
+        return accountRepository.findById(AccountEntity.usernameKey(username))
                 .filter(a -> a.getLockedUntil() != null)
                 .map(a -> Math.max(0, Duration.between(Instant.now(), a.getLockedUntil()).getSeconds()))
                 .orElse(0L);
@@ -92,7 +92,7 @@ public class AccountStore {
     /** How many password attempts remain before the account locks. */
     @Transactional(readOnly = true)
     public int getRemainingAttempts(String username) {
-        return accountRepository.findById(username.toLowerCase())
+        return accountRepository.findById(AccountEntity.usernameKey(username))
                 .map(a -> Math.max(0, getMaxAttempts() - a.getFailedAttempts()))
                 .orElse(getMaxAttempts());
     }
@@ -100,16 +100,16 @@ public class AccountStore {
     /** Returns true if the account has god (admin) privileges. */
     @Transactional(readOnly = true)
     public boolean isGod(String username) {
-        return accountRepository.findById(username.toLowerCase())
-                .map(AccountEntity::isGod)
+        return accountRepository.findById(AccountEntity.usernameKey(username))
+                .map(account -> account.isGod())
                 .orElse(false);
     }
 
     /** Returns true if the account has moderator privileges. */
     @Transactional(readOnly = true)
     public boolean isModerator(String username) {
-        return accountRepository.findById(username.toLowerCase())
-                .map(AccountEntity::isModerator)
+        return accountRepository.findById(AccountEntity.usernameKey(username))
+                .map(account -> account.isModerator())
                 .orElse(false);
     }
 
@@ -123,7 +123,7 @@ public class AccountStore {
      * @return true if the password is correct
      */
     public boolean verifyPassword(String username, String rawPassword) {
-        return accountRepository.findById(username.toLowerCase())
+        return accountRepository.findById(AccountEntity.usernameKey(username))
                 .map(account -> {
                     if (encoder.matches(rawPassword, account.getPasswordHash())) {
                         account.setFailedAttempts(0);
@@ -147,7 +147,7 @@ public class AccountStore {
 
     /** Temporarily locks an account (e.g., after being kicked). Account will auto-unlock after lock duration. */
     public void lockTemporarily(String username) {
-        accountRepository.findById(username.toLowerCase())
+        accountRepository.findById(AccountEntity.usernameKey(username))
                 .ifPresent(account -> {
                     account.setLockedUntil(Instant.now().plus(getLockDuration()));
                     log.info("Account '{}' locked until {} (kicked).", username, account.getLockedUntil());
@@ -156,21 +156,21 @@ public class AccountStore {
 
     /** Grants or revokes moderator privileges for an account. */
     public void setModerator(String username, boolean moderator) {
-        accountRepository.findById(username.toLowerCase())
+        accountRepository.findById(AccountEntity.usernameKey(username))
                 .ifPresent(account -> {
                     account.setModerator(moderator);
-                    log.info("Account '{}' moderator status set to {}", username.toLowerCase(), moderator);
+                    log.info("Account '{}' moderator status set to {}", account.getUsername(), moderator);
                 });
     }
 
     /** Creates a brand-new account and persists it. */
     public void createAccount(String username, String rawPassword) {
         AccountEntity account = new AccountEntity(
-                username.toLowerCase(),
+                AccountEntity.usernameKey(username),
                 encoder.encode(rawPassword),
                 Instant.now()
         );
         accountRepository.save(account);
-        log.info("New account created: '{}'", username.toLowerCase());
+        log.info("New account created: '{}'", account.getUsername());
     }
 }

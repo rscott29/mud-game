@@ -18,6 +18,7 @@ import com.scott.tech.mud.mud_game.session.GameSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.chat.client.ChatClient;
 
@@ -25,7 +26,7 @@ import java.util.EnumMap;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -64,12 +65,10 @@ class TalkCommandTest {
         when(session.getPlayer()).thenReturn(player);
 
         chatClient   = mock(ChatClient.class);
-        requestSpec  = mock(ChatClient.ChatClientRequestSpec.class);
+        requestSpec  = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
         callSpec     = mock(ChatClient.CallResponseSpec.class);
 
         when(chatClient.prompt()).thenReturn(requestSpec);
-        when(requestSpec.system(anyString())).thenReturn(requestSpec);
-        when(requestSpec.user(anyString())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callSpec);
     }
 
@@ -304,6 +303,18 @@ class TalkCommandTest {
 
         CommandResult result = new TalkCommand("bartender", chatClient).execute(session);
         assertThat(singleResponse(result).message()).contains("\"Hello there.\"");
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = "   ")
+    void sentient_missingAiReply_usesFallback(String reply) {
+        when(callSpec.content()).thenReturn(reply);
+        setRoom(List.of(sentientNpc("bartender", "A gruff bartender.", null)));
+
+        CommandResult result = new TalkCommand("bartender", chatClient).execute(session);
+
+        assertThat(singleResponse(result).message()).contains("words seem to get lost");
     }
 
     @Test

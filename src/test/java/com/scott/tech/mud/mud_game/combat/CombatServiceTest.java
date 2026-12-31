@@ -47,7 +47,8 @@ class CombatServiceTest {
                 new CombatNarrator(),
             questService,
             objectiveEncounterRuntimeService,
-            worldService
+            worldService,
+            event -> {}
         );
     }
 

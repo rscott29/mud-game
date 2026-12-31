@@ -1,0 +1,4 @@
+[
+  { "id": "dispatch", "name": "Dispatch Terminal", "description": "A kiosk for crew assignments.", "keywords": ["dispatch", "terminal"] },
+  { "id": "cell", "name": "Power Cell", "description": "A charged battery.", "keywords": ["cell"], "takeable": true }
+]

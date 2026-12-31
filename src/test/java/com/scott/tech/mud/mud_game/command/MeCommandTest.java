@@ -90,10 +90,10 @@ class MeCommandTest {
         assertThat(response.combatStats().maxDamage()).isEqualTo(4);
         assertThat(response.combatStats().hitChance()).isEqualTo(77);
         assertThat(response.combatStats().critChance()).isZero();
-        assertThat(response.inventory()).extracting(GameResponse.ItemView::name)
+        assertThat(response.inventory()).extracting(item -> item.name())
                 .containsExactlyInAnyOrder("Practice Sword", "Leather Shield");
-        assertThat(response.inventory()).filteredOn(GameResponse.ItemView::equipped)
-                .extracting(GameResponse.ItemView::equippedSlot)
+        assertThat(response.inventory()).filteredOn(item -> item.equipped())
+                .extracting(item -> item.equippedSlot())
                 .containsExactlyInAnyOrder("Main weapon", "Off hand / shield");
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -27,6 +28,7 @@ public class WsMessageSender {
     private final GameSessionManager sessionManager;
     private final SessionDisplayResponseNormalizer responseNormalizer;
     private final ConcurrentMap<String, ReentrantLock> sessionLocks = new ConcurrentHashMap<>();
+    private final ThreadLocal<List<Runnable>> pendingBroadcasts = new ThreadLocal<>();
 
     public WsMessageSender(ObjectMapper objectMapper,
                            GameSessionManager sessionManager,
@@ -63,11 +65,22 @@ public class WsMessageSender {
 
     public <T> T withSessionGuard(String wsSessionId, Supplier<T> action) {
         ReentrantLock lock = sessionLocks.computeIfAbsent(wsSessionId, ignored -> new ReentrantLock());
+        boolean outermost = pendingBroadcasts.get() == null;
+        if (outermost) {
+            pendingBroadcasts.set(new ArrayList<>());
+        }
         lock.lock();
         try {
             return action.get();
         } finally {
             lock.unlock();
+            if (outermost) {
+                List<Runnable> broadcasts = pendingBroadcasts.get();
+                pendingBroadcasts.remove();
+                for (Runnable broadcast : broadcasts) {
+                    broadcast.run();
+                }
+            }
         }
     }
 
@@ -77,6 +90,13 @@ public class WsMessageSender {
         }
 
         ReentrantLock lock = sessionLocks.computeIfAbsent(wsSession.getId(), ignored -> new ReentrantLock());
+        // Two players can move together and broadcast to one another. Never wait for a
+        // recipient's lock while holding the acting player's guard.
+        List<Runnable> broadcasts = pendingBroadcasts.get();
+        if (broadcasts != null && !lock.isHeldByCurrentThread()) {
+            broadcasts.add(() -> sendResponses(wsSession, responses));
+            return;
+        }
         lock.lock();
         try {
             for (GameResponse response : responses) {

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.model.CharacterClassNames;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -37,7 +36,7 @@ public class ExperienceTableService {
         this.tablesByClass = loaded.classes().entrySet().stream()
                 .collect(Collectors.toUnmodifiableMap(
                         e -> normalize(e.getKey()),
-                        Map.Entry::getValue
+                        entry -> entry.getValue()
                 ));
     }
 
@@ -161,7 +160,7 @@ public class ExperienceTableService {
     }
 
     private ExperienceTablesFile load(ObjectMapper objectMapper) {
-        try (InputStream is = new ClassPathResource(XP_TABLES_PATH).getInputStream()) {
+        try (InputStream is = WorldFiles.open(XP_TABLES_PATH)) {
             ExperienceTablesFile file = objectMapper.readValue(is, ExperienceTablesFile.class);
             validate(file);
 
