@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadLocalRandom;
@@ -76,7 +77,7 @@ public class NpcWanderScheduler {
             }
             long delayMs = randomDelay(npc);
             pendingFutures.put(npc.getId(),
-                taskScheduler.schedule(() -> wander(npc.getId()), Instant.now().plusMillis(delayMs)));
+                taskScheduler.schedule(() -> wander(npc.getId()), Objects.requireNonNull(Instant.now().plusMillis(delayMs))));
         });
     }
 
@@ -101,7 +102,7 @@ public class NpcWanderScheduler {
             long delayMs = npc != null ? randomDelay(npc) : 60_000L;
             try {
                 pendingFutures.put(npcId,
-                    taskScheduler.schedule(() -> wander(npcId), Instant.now().plusMillis(delayMs)));
+                    taskScheduler.schedule(() -> wander(npcId), Objects.requireNonNull(Instant.now().plusMillis(delayMs))));
             } catch (TaskRejectedException ex) {
                 // Scheduler is shutting down (e.g. devtools restart) – stop the chain cleanly
                 log.debug("NpcWanderScheduler: reschedule rejected for '{}' (shutdown in progress)", npcId);
@@ -178,7 +179,7 @@ public class NpcWanderScheduler {
     private Direction findDirectionTo(Room room, String targetRoomId) {
         return room.getExits().entrySet().stream()
                 .filter(e -> targetRoomId.equals(e.getValue()))
-                .map(Map.Entry::getKey)
+                .map(entry -> entry.getKey())
                 .findFirst()
                 .orElse(null);
     }

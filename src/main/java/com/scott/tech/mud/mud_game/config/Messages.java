@@ -5,16 +5,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * Loads all user-facing strings from {@code classpath:messages.json} and exposes
+ * Loads shared strings from {@code classpath:messages.json}, overlays the selected
+ * world's optional {@code world/messages.json}, and exposes
  * them via static accessors, so any class (including non-Spring command objects)
  * can retrieve them without constructor injection.
  *
@@ -69,12 +71,8 @@ public class Messages {
      * @param kvPairs interleaved placeholder name and replacement value, e.g.
      *                {@code "direction", "north", "player", "Alice"}
      */
-    public static String fmt(String key, String... kvPairs) {
-        String text = get(key);
-        for (int i = 0; i + 1 < kvPairs.length; i += 2) {
-            text = text.replace("{" + kvPairs[i] + "}", kvPairs[i + 1]);
-        }
-        return text;
+    public static @NonNull String fmt(String key, String... kvPairs) {
+        return fmtTemplate(get(key), kvPairs);
     }
 
     /**
@@ -82,12 +80,12 @@ public class Messages {
      * (rather than performing a key lookup first).  Useful when the template
      * text was already loaded via {@link #loadPrompt}.
      */
-    public static String fmtTemplate(String template, String... kvPairs) {
+    public static @NonNull String fmtTemplate(String template, String... kvPairs) {
         String text = template;
         for (int i = 0; i + 1 < kvPairs.length; i += 2) {
             text = text.replace("{" + kvPairs[i] + "}", kvPairs[i + 1]);
         }
-        return text;
+        return Objects.requireNonNull(text);
     }
 
     /**
@@ -95,7 +93,7 @@ public class Messages {
      * its full UTF-8 content.  The file is read fresh on every call; callers
      * that need the content repeatedly should store it in a field.
      */
-    public static String loadPrompt(String classpathPath) {
+    public static @NonNull String loadPrompt(@NonNull String classpathPath) {
         try (InputStream is = new ClassPathResource(classpathPath).getInputStream()) {
             return new String(is.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -120,11 +118,16 @@ public class Messages {
     private static Map<String, String> loadMessages(ObjectMapper mapper) {
         try (InputStream is = new ClassPathResource(MESSAGES_PATH).getInputStream()) {
             Map<String, String> map = mapper.readValue(is, new TypeReference<>() {});
-            log.info("Loaded {} messages from {}", map.size(), MESSAGES_PATH);
-            return Collections.unmodifiableMap(map);
+            var overrides = WorldFiles.resource("world/messages.json");
+            if (overrides.exists()) {
+                try (InputStream input = overrides.getInputStream()) {
+                    map.putAll(mapper.readValue(input, new TypeReference<Map<String, String>>() {}));
+                }
+            }
+            log.info("Loaded {} messages", map.size());
+            return Map.copyOf(map);
         } catch (IOException e) {
-            log.error("Failed to load {}: {}", MESSAGES_PATH, e.getMessage());
-            return Map.of();
+            throw new IllegalStateException("Cannot read game messages: " + e.getMessage(), e);
         }
     }
 }

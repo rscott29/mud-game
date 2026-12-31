@@ -13,7 +13,7 @@ The repository has three moving parts that matter during day-to-day work:
 
 ## Prerequisites
 
-- Java 21
+- Java 25
 - Docker Desktop or another Docker runtime if you want the local Postgres instance
 - Node.js 20+ and `pnpm`
 
@@ -22,7 +22,7 @@ The repository has three moving parts that matter during day-to-day work:
 The repo includes a local Postgres service:
 
 ```bash
-docker-compose up -d
+docker compose up -d --wait postgres
 ```
 
 The compose file starts a database named `mudgame` with these defaults:
@@ -35,11 +35,19 @@ The compose file starts a database named `mudgame` with these defaults:
 
 ## Run the backend
 
-From the repository root:
+The game starts without an AI key. It uses local command parsing, NPC dialogue templates,
+emote rules, and basic moderation filters. To enable AI features, set `GROQ_API_KEY`
+in the process environment or copy `.env.properties.example` to `.env.properties`
+and fill in `groq.api.key` before starting the backend.
+
+From the repository root, use the bundled frontend for a quick start.
 
 ```bash
-./mvnw spring-boot:run
+bash mvnw -DskipFrontend=true spring-boot:run
 ```
+
+Open [the game](http://localhost:8080/) or check [application health](http://localhost:8080/actuator/health).
+Omit `-DskipFrontend=true` to rebuild the Angular frontend.
 
 On Windows:
 
@@ -50,7 +58,7 @@ On Windows:
 To do a full compile instead:
 
 ```bash
-./mvnw compile
+bash mvnw compile
 ```
 
 ## Run the Angular client directly

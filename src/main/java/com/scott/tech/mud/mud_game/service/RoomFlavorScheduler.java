@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -111,7 +112,7 @@ public class RoomFlavorScheduler {
                         .filter(session -> requiredActionRevision == null
                                 || session.getActionRevision() == requiredActionRevision)
                         .ifPresent(session -> worldBroadcaster.sendRoomFlavorToSession(wsSessionId, response)),
-                Instant.now().plusMillis(delayMs)
+                Objects.requireNonNull(Instant.now().plusMillis(delayMs))
         );
     }
 

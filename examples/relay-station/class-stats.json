@@ -1,0 +1,5 @@
+{
+  "classes": [
+    { "id": "pilot", "name": "Pilot", "maxHealth": 100, "maxMana": 30, "maxMovement": 100, "wildernessMovementCost": 1 }
+  ]
+}

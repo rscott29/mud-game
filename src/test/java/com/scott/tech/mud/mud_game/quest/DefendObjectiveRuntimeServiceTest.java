@@ -25,6 +25,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -171,7 +173,7 @@ class DefendObjectiveRuntimeServiceTest {
         verify(broadcaster).sendToSession(eq("session-1"), any());
         verify(broadcaster).broadcastToRoom(eq("room-1"), any(), eq("session-1"));
         verify(worldService).removeNpcInstance("wolf-1");
-        verify(eventPublisher, never()).publishEvent(any(StopCombatLoopEvent.class));
+        verify(eventPublisher, never()).publishEvent(mockArg(any(StopCombatLoopEvent.class)));
     }
 
     @Test
@@ -303,13 +305,13 @@ class DefendObjectiveRuntimeServiceTest {
 
     private static List<ScheduledCall> captureScheduledCalls(TaskScheduler taskScheduler) {
         List<ScheduledCall> scheduledCalls = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             Runnable task = invocation.getArgument(0);
             Instant runAt = invocation.getArgument(1);
             ScheduledFuture<?> future = mock(ScheduledFuture.class);
             scheduledCalls.add(new ScheduledCall(task, runAt, future));
             return future;
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
         return scheduledCalls;
     }
 

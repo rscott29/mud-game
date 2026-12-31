@@ -3,12 +3,10 @@ package com.scott.tech.mud.mud_game.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 
@@ -36,7 +34,7 @@ public class AuthUiRegistry {
     }
 
     static String loadBanner(ObjectMapper objectMapper, Path resourcesRoot) {
-        try (InputStream is = openResource(resourcesRoot, CONFIG_PATH)) {
+        try (InputStream is = WorldFiles.openUiAsset(resourcesRoot, CONFIG_PATH)) {
             AuthUiFile file = objectMapper.readValue(is, AuthUiFile.class);
             validate(file);
             String loadedBanner = resolveBanner(file, resourcesRoot).stripTrailing();
@@ -67,28 +65,11 @@ public class AuthUiRegistry {
     }
 
     private static String loadTextAsset(Path resourcesRoot, String classpathPath) {
-        try (InputStream is = openResource(resourcesRoot, classpathPath)) {
+        try (InputStream is = WorldFiles.openUiAsset(resourcesRoot, classpathPath)) {
             return new String(is.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load auth banner asset '" + classpathPath + "'", e);
         }
-    }
-
-    private static InputStream openResource(Path resourcesRoot, String resourcePath) throws IOException {
-        Path sourcePath = resolveSourcePath(resourcesRoot, resourcePath);
-        if (Files.isRegularFile(sourcePath)) {
-            return Files.newInputStream(sourcePath);
-        }
-        return new ClassPathResource(resourcePath).getInputStream();
-    }
-
-    private static Path resolveSourcePath(Path resourcesRoot, String resourcePath) {
-        Path normalizedRoot = resourcesRoot.toAbsolutePath().normalize();
-        Path resolvedPath = normalizedRoot.resolve(Path.of(resourcePath)).normalize();
-        if (!resolvedPath.startsWith(normalizedRoot)) {
-            throw new IllegalStateException("Auth UI resource path escapes resources root: " + resourcePath);
-        }
-        return resolvedPath;
     }
 
     public record AuthUiFile(String banner, String bannerPath) {}

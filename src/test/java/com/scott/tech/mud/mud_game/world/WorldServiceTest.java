@@ -12,11 +12,14 @@ import org.junit.jupiter.api.Test;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -34,6 +37,7 @@ class WorldServiceTest {
         Room room1 = room("room_1", List.of(npc));
         Room room2 = room("room_2", List.of());
         WorldLoadResult loadResult = new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("room_1", room1, "room_2", room2),
                 Map.of("npc_bartender", npc),
                 Map.of(),
@@ -77,6 +81,7 @@ class WorldServiceTest {
         Room room2 = room("room_2", List.of());
 
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("room_1", room1, "room_2", room2),
                 Map.of("npc_bartender", npc),
                 Map.of(),
@@ -95,8 +100,8 @@ class WorldServiceTest {
         assertThat(worldService.getNpcRoomId("npc_bartender")).isEqualTo("room_2");
         assertThat(room1.hasNpc(npc)).isFalse();
         assertThat(room2.hasNpc(npc)).isTrue();
-        verify(npcPositionRepository).save(argThat(pos ->
-                "npc_bartender".equals(pos.getNpcId()) && "room_2".equals(pos.getRoomId())));
+        verify(npcPositionRepository).save(mockArg(argThat(pos ->
+                "npc_bartender".equals(pos.getNpcId()) && "room_2".equals(pos.getRoomId()))));
     }
 
     @Test
@@ -107,6 +112,7 @@ class WorldServiceTest {
         Npc npc = npc("npc_bartender");
         Room room1 = room("room_1", List.of(npc));
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("room_1", room1),
                 Map.of("npc_bartender", npc),
                 Map.of(),
@@ -124,7 +130,7 @@ class WorldServiceTest {
 
         assertThat(worldService.getNpcRoomId("npc_bartender")).isEqualTo("room_1");
         assertThat(room1.hasNpc(npc)).isTrue();
-        verify(npcPositionRepository, never()).save(org.mockito.ArgumentMatchers.any());
+        verify(npcPositionRepository, never()).save(mockArg(any()));
     }
 
     @Test
@@ -135,6 +141,7 @@ class WorldServiceTest {
         Npc wolf = npc("npc_forest_wolf");
         Room room = room("deep_forest", List.of());
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("deep_forest", room),
                 Map.of("npc_forest_wolf", wolf),
                 Map.of(),
@@ -150,18 +157,19 @@ class WorldServiceTest {
 
         Npc spawned = worldService.spawnNpcInstance("npc_forest_wolf", "deep_forest").orElseThrow();
 
-        assertThat(spawned.getId()).startsWith("npc_forest_wolf" + Npc.INSTANCE_ID_DELIMITER);
-        assertThat(worldService.getNpcRoomId(spawned.getId())).isEqualTo("deep_forest");
+        String spawnedId = Objects.requireNonNull(spawned.getId());
+        assertThat(spawnedId).startsWith("npc_forest_wolf" + Npc.INSTANCE_ID_DELIMITER);
+        assertThat(worldService.getNpcRoomId(spawnedId)).isEqualTo("deep_forest");
         assertThat(room.hasNpc(spawned)).isTrue();
-        verify(npcPositionRepository).save(argThat(pos ->
-            spawned.getId().equals(pos.getNpcId()) && "deep_forest".equals(pos.getRoomId())));
+        verify(npcPositionRepository).save(mockArg(argThat(pos ->
+            spawnedId.equals(pos.getNpcId()) && "deep_forest".equals(pos.getRoomId()))));
 
-        worldService.removeNpcInstance(spawned.getId());
+        worldService.removeNpcInstance(spawnedId);
 
-        assertThat(worldService.getNpcById(spawned.getId())).isNull();
-        assertThat(worldService.getNpcRoomId(spawned.getId())).isNull();
+        assertThat(worldService.getNpcById(spawnedId)).isNull();
+        assertThat(worldService.getNpcRoomId(spawnedId)).isNull();
         assertThat(room.hasNpc(spawned)).isFalse();
-        verify(npcPositionRepository).deleteById(spawned.getId());
+        verify(npcPositionRepository).deleteById(spawnedId);
         }
 
         @Test
@@ -173,6 +181,7 @@ class WorldServiceTest {
         String spawnedId = "npc_forest_wolf" + Npc.INSTANCE_ID_DELIMITER + "abc123";
         Room room = room("deep_forest", List.of());
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
             Map.of("deep_forest", room),
             Map.of("npc_forest_wolf", wolf),
             Map.of(),
@@ -191,7 +200,7 @@ class WorldServiceTest {
         assertThat(restored.getId()).isEqualTo(spawnedId);
         assertThat(worldService.getNpcRoomId(spawnedId)).isEqualTo("deep_forest");
         assertThat(room.hasNpc(restored)).isTrue();
-        verify(npcPositionRepository, times(0)).deleteById(anyString());
+        verify(npcPositionRepository, times(0)).deleteById(mockArg(anyString()));
     }
 
     @Test
@@ -203,6 +212,7 @@ class WorldServiceTest {
         Room townSquare = room("town_square", List.of(obi));
         Room grove = room("old_oak_crossing", List.of());
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("town_square", townSquare, "old_oak_crossing", grove),
                 Map.of("npc_dog_Obi", obi),
                 Map.of(),
@@ -222,8 +232,8 @@ class WorldServiceTest {
         assertThat(worldService.getNpcRoomId("npc_dog_Obi")).isEqualTo("old_oak_crossing");
         assertThat(townSquare.hasNpc(obi)).isFalse();
         assertThat(grove.hasNpc(obi)).isTrue();
-        verify(npcPositionRepository).save(argThat(pos ->
-                "npc_dog_Obi".equals(pos.getNpcId()) && "old_oak_crossing".equals(pos.getRoomId())));
+        verify(npcPositionRepository).save(mockArg(argThat(pos ->
+                "npc_dog_Obi".equals(pos.getNpcId()) && "old_oak_crossing".equals(pos.getRoomId()))));
     }
 
     @Test
@@ -239,6 +249,7 @@ class WorldServiceTest {
         );
         Room grove = room("old_oak_crossing", List.of(obi));
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("old_oak_crossing", grove),
                 Map.of("npc_dog_Obi", obi),
                 Map.of(),
@@ -268,7 +279,7 @@ class WorldServiceTest {
         assertThat(updated.getTalkTemplates()).containsExactly("Obi bows his head.");
         assertThat(updated.getInteractTemplates()).containsExactly("Obi greets {player} in stillness.");
         assertThat(worldService.isNpcWanderSuppressed("npc_dog_Obi")).isTrue();
-        assertThat(grove.getNpcs()).extracting(Npc::getDescription).contains("Obi rests beneath the oak.");
+        assertThat(grove.getNpcs()).extracting(npc -> npc.getDescription()).contains("Obi rests beneath the oak.");
 
         assertThat(worldService.resetNpcScene("npc_dog_Obi")).isTrue();
 
@@ -293,6 +304,7 @@ class WorldServiceTest {
         Room grove = room("old_oak_crossing", List.of(obi));
         Room townSquare = room("town_square", List.of());
         when(worldLoader.load()).thenReturn(new WorldLoadResult(
+                WorldActivities.EMPTY,
                 Map.of("old_oak_crossing", grove, "town_square", townSquare),
                 Map.of("npc_dog_Obi", obi),
                 Map.of(),

@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -54,7 +55,7 @@ class WsMessageSenderTest {
                 inSend.set(false);
             }
             return null;
-        }).when(wsSession).sendMessage(any(TextMessage.class));
+        }).when(wsSession).sendMessage(mockArg(any(TextMessage.class)));
 
         Room room = new Room("square", "Town Square", "A busy square.", new EnumMap<>(Direction.class), List.of(), List.of());
         GameResponse response = GameResponse.roomUpdate(room, "A fresh room update.");
@@ -80,7 +81,7 @@ class WsMessageSenderTest {
         }
 
         assertThat(concurrentEntries.get()).isZero();
-        verify(wsSession, times(2)).sendMessage(any(TextMessage.class));
+        verify(wsSession, times(2)).sendMessage(mockArg(any(TextMessage.class)));
     }
 
     @Test
@@ -126,7 +127,41 @@ class WsMessageSenderTest {
         }
 
         assertThat(sendCompleted.getCount()).isZero();
-        verify(wsSession, times(1)).sendMessage(any(TextMessage.class));
+        verify(wsSession, times(1)).sendMessage(mockArg(any(TextMessage.class)));
+    }
+
+    @Test
+    void simultaneousDeparturesDeliverBothRoomBroadcastsWithoutLockingEachOtherOut() throws Exception {
+        var sessions = new GameSessionManager();
+        var sender = new WsMessageSender(new ObjectMapper(), sessions,
+                new SessionDisplayResponseNormalizer(sessions, mock(QuestService.class)));
+        var alice = mock(WebSocketSession.class);
+        var bob = mock(WebSocketSession.class);
+        when(alice.getId()).thenReturn("alice");
+        when(bob.getId()).thenReturn("bob");
+        when(alice.isOpen()).thenReturn(true);
+        when(bob.isOpen()).thenReturn(true);
+        var entered = new CountDownLatch(2);
+        var executor = Executors.newVirtualThreadPerTaskExecutor();
+        try {
+            var first = executor.submit(() -> sender.withSessionGuard("alice", () -> {
+                entered.countDown();
+                await(entered);
+                sender.send(bob, GameResponse.roomAction("Alice leaves north."));
+            }));
+            var second = executor.submit(() -> sender.withSessionGuard("bob", () -> {
+                entered.countDown();
+                await(entered);
+                sender.send(alice, GameResponse.roomAction("Bob leaves north."));
+            }));
+
+            first.get(2, TimeUnit.SECONDS);
+            second.get(2, TimeUnit.SECONDS);
+            verify(alice).sendMessage(mockArg(any(TextMessage.class)));
+            verify(bob).sendMessage(mockArg(any(TextMessage.class)));
+        } finally {
+            executor.shutdownNow();
+        }
     }
 
     private static void await(CountDownLatch latch) {

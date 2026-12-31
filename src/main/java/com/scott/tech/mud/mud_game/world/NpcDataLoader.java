@@ -1,11 +1,11 @@
 package com.scott.tech.mud.mud_game.world;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.scott.tech.mud.mud_game.config.WorldFiles;
 import com.scott.tech.mud.mud_game.exception.WorldLoadException;
 import com.scott.tech.mud.mud_game.model.Npc;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -34,7 +34,7 @@ final class NpcDataLoader {
 
     NpcRegistryLoadResult load() throws Exception {
         NpcData[] npcDataArray = objectMapper.readValue(
-                new ClassPathResource(NPCS_FILE).getInputStream(), NpcData[].class);
+                WorldFiles.open(NPCS_FILE), NpcData[].class);
 
         Map<String, Npc> map = new HashMap<>();
         Map<String, List<NpcGiveInteraction>> giveInteractions = new HashMap<>();

@@ -1,5 +1,6 @@
 package com.scott.tech.mud.mud_game.command.move;
 
+import com.scott.tech.mud.mud_game.ai.AiTextPolisher;
 import com.scott.tech.mud.mud_game.command.core.GameCommand;
 import com.scott.tech.mud.mud_game.command.registry.CommandFactory;
 import com.scott.tech.mud.mud_game.dto.CommandRequest;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.convention.TestBean;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -22,6 +24,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("test")
 class MoveCommandIntegrationTest {
+
+    @TestBean
+    AiTextPolisher textPolisher;
+
+    static AiTextPolisher textPolisher() {
+        return AiTextPolisher.noOp();
+    }
 
     @Autowired
     private CommandFactory commandFactory;

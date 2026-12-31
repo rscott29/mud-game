@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Objects;
+
 @RestController
 @RequestMapping("/api/ui")
 public class UiSettingsController {
@@ -34,7 +36,7 @@ public class UiSettingsController {
         var favicon = globalSettingsRegistry.favicon();
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
-                .contentType(favicon.mediaType())
+                .contentType(Objects.requireNonNull(favicon.mediaType()))
                 .body(favicon.bytes());
     }
 

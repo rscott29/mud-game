@@ -8,6 +8,14 @@
     "rarity": "COMMON"
   },
   {
+    "id": "item_town_notice_board",
+    "name": "Town Notice Board",
+    "description": "Clerk Elin pins paid jobs here with brass tacks. Use <code>board</code> to browse the notices. Each job pays once per day, resetting at 00:00 UTC.",
+    "keywords": ["board", "notice", "notices", "noticeboard", "notice board", "jobs"],
+    "takeable": false,
+    "rarity": "COMMON"
+  },
+  {
     "id": "item_wbl_sign",
     "name": "Notice Board",
     "description": [

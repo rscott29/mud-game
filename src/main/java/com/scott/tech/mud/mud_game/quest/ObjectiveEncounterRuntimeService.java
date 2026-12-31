@@ -120,7 +120,7 @@ public class ObjectiveEncounterRuntimeService {
                         ConcurrentHashMap.newKeySet(spawnedNpcs.size())
                 )
         );
-        activeEncounters.get(key).spawnedNpcIds().addAll(spawnedNpcs.stream().map(Npc::getId).toList());
+        activeEncounters.get(key).spawnedNpcIds().addAll(spawnedNpcs.stream().map(npc -> npc.getId()).toList());
 
         broadcaster.broadcastToRoom(
                 room.getId(),

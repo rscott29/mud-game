@@ -63,7 +63,9 @@ class QuestObjectiveCompleter {
                                                            String extraMessage,
                                                            ObjectiveEffects objectiveEffects) {
         PlayerQuestState state = player.getQuestState();
-        state.completeQuest(quest.id());
+        if (!state.completeQuest(quest)) {
+            return QuestService.QuestProgressResult.failure("You are no longer on this quest.");
+        }
 
         List<Item> rewardItems = new ArrayList<>();
         for (String itemId : quest.rewards().items()) {

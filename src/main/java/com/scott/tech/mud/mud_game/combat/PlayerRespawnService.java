@@ -3,7 +3,6 @@ package com.scott.tech.mud.mud_game.combat;
 import com.scott.tech.mud.mud_game.config.ExperienceTableService;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.service.MapSnapshotService;
 import com.scott.tech.mud.mud_game.session.GameSession;
@@ -60,9 +59,7 @@ public class PlayerRespawnService {
                 .map(other -> other.getPlayer().getName())
                 .toList();
 
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(java.util.stream.Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         return GameResponse.roomUpdate(
                         destination,
@@ -106,9 +103,7 @@ public class PlayerRespawnService {
                 .map(other -> other.getPlayer().getName())
                 .toList();
 
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(java.util.stream.Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         return GameResponse.roomUpdate(
                 destination,

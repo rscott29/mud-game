@@ -43,6 +43,8 @@ public class DiscoveredExitEntity {
     public Direction getDirection() { return direction; }
 
     public static class Key implements Serializable {
+        @java.io.Serial
+        private static final long serialVersionUID = 1L;
         private String username;
         private String roomId;
         private Direction direction;

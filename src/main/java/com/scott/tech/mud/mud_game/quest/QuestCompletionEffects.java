@@ -6,13 +6,14 @@ import java.util.List;
 
 /**
  * Side effects triggered when a quest is completed.
+ *
+ * @param revealHiddenExit Hidden exit to reveal on completion.
+ * @param npcDescriptionUpdates NPC description updates on completion.
+ * @param resetDiscoveredExits Discovered exits to remove when the quest is reset.
  */
 public record QuestCompletionEffects(
-        /** Hidden exit to reveal on completion. */
         HiddenExitReveal revealHiddenExit,
-        /** NPC description updates on completion. */
         List<NpcDescriptionUpdate> npcDescriptionUpdates,
-        /** Discovered exits to remove when the quest is reset. */
         List<HiddenExitReveal> resetDiscoveredExits
 ) {
     public static final QuestCompletionEffects NONE = new QuestCompletionEffects(null, List.of(), List.of());

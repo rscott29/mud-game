@@ -11,7 +11,6 @@ import com.scott.tech.mud.mud_game.session.GameSession;
 
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * God-only command to materialise an item by its data ID into the current room
@@ -66,9 +65,7 @@ public class SpawnCommand implements GameCommand {
             Room room = session.getCurrentRoom();
             room.addItem(item);
 
-            Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                    .map(Item::getId)
-                    .collect(Collectors.toSet());
+            Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
             return CommandResult.of(
                     GameResponse.roomUpdate(

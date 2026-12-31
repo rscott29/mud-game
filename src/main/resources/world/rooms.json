@@ -4,7 +4,7 @@
     {
       "id": "town_square",
       "name": "Town Square",
-      "description": "A broad cobbled square sits at the heart of town, built where four districts meet. A fountain burbles beneath strings of civic pennants, and a weathered signpost marks the roads toward the hall, market, temple, and inn.",
+      "description": "A broad cobbled square sits at the heart of town, built where four districts meet. A fountain burbles beneath strings of civic pennants, and a weathered signpost marks the roads toward the hall, market, temple, and inn. A watchtower bell marks the next <code>event</code>.",
       "insideCity": true,
       "exits": {
         "NORTH": "town_hall",
@@ -20,14 +20,14 @@
     {
       "id": "town_hall",
       "name": "Town Hall",
-      "description": "A sturdy stone hall overlooks the square from a shallow rise, its steps worn smooth by petitions, proclamations, and muddy boots. Ledger clerks move between noticeboards and long benches beneath the town crest.",
+      "description": "A sturdy stone hall overlooks the square from a shallow rise, its steps worn smooth by petitions, proclamations, and muddy boots. Beneath the town crest, a clerk pins paid jobs to the notice board. Use <code>board</code> to browse them.",
       "insideCity": true,
       "exits": {
         "SOUTH": "town_square",
         "EAST": "bank",
         "WEST": "barracks"
       },
-      "itemIds": ["item_council_bell", "item_civic_charter"],
+      "itemIds": ["item_town_notice_board", "item_council_bell", "item_civic_charter"],
       "npcIds": ["npc_town_clerk_elin"]
     },
     {

@@ -76,7 +76,7 @@ public class ModerationCommand implements GameCommand {
         }
 
         ModerationCategory category = ModerationCategory.fromId(target)
-                .filter(ModerationCategory::userSelectable)
+                .filter(option -> option.userSelectable())
                 .orElse(null);
         if (category == null) {
             return CommandResult.of(GameResponse.error(Messages.fmt(
@@ -128,7 +128,7 @@ public class ModerationCommand implements GameCommand {
 
     private static String validCategories() {
         return ModerationCategory.configurableValues().stream()
-                .map(ModerationCategory::commandToken)
+                .map(category -> category.commandToken())
                 .collect(Collectors.joining(", ")) + ", all";
     }
 }

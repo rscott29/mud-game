@@ -1,0 +1,6 @@
+{
+  "defaultMaxLevel": 5,
+  "classes": {
+    "pilot": { "maxLevel": 5, "xpPerLevel": [0, 30, 70, 120, 180] }
+  }
+}

@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -57,7 +58,7 @@ class GlobalSettingsRegistryTest {
             packagedSettings = objectMapper.readValue(inputStream, GlobalSettingsRegistry.GlobalSettingsFile.class);
         }
         byte[] expectedFaviconBytes;
-        try (var inputStream = new ClassPathResource(packagedSettings.faviconPath()).getInputStream()) {
+        try (var inputStream = new ClassPathResource(Objects.requireNonNull(packagedSettings.faviconPath())).getInputStream()) {
             expectedFaviconBytes = inputStream.readAllBytes();
         }
 

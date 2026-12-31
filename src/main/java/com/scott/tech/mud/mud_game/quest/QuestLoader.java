@@ -1,11 +1,11 @@
 package com.scott.tech.mud.mud_game.quest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.scott.tech.mud.mud_game.config.WorldFiles;
 import com.scott.tech.mud.mud_game.exception.WorldLoadException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
@@ -55,7 +55,7 @@ public class QuestLoader {
      * @return map of quest ID to {@link Quest} definition
      */
     public Map<String, Quest> load() throws Exception {
-        try (InputStream inputStream = new ClassPathResource(QUESTS_FILE).getInputStream()) {
+        try (InputStream inputStream = WorldFiles.open(QUESTS_FILE)) {
             QuestData[] questDefs = objectMapper.readValue(inputStream, QuestData[].class);
             return load(questDefs);
         }
@@ -102,6 +102,7 @@ public class QuestLoader {
         public String name;
         public String description;
         public String giver;
+        public boolean daily;
         public List<String> startDialogue;
         public PrerequisitesData prerequisites;
         public Integer recommendedLevel;
@@ -152,6 +153,7 @@ public class QuestLoader {
     static class RelocateItemData {
         public String itemId;
         public List<String> targetRooms = List.of();
+        public String description;
     }
 
     static class DialogueChoiceData {

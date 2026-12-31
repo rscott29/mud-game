@@ -18,6 +18,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
@@ -102,13 +103,13 @@ class CombatLoopSchedulerTest {
         final List<ScheduledCall> scheduledCalls = new ArrayList<>();
 
         Fixture() {
-            doAnswer(invocation -> {
+            stubSchedule(taskScheduler, doAnswer(invocation -> {
                 Runnable task = invocation.getArgument(0);
                 Instant runAt = invocation.getArgument(1);
                 ScheduledFuture<?> future = mock(ScheduledFuture.class);
                 scheduledCalls.add(new ScheduledCall(task, runAt, future));
                 return future;
-            }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+            }));
         }
 
         CombatLoopScheduler scheduler() {

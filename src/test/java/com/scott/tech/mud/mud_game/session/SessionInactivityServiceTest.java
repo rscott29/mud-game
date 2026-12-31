@@ -15,11 +15,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.TaskScheduler;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ScheduledFuture;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -61,7 +61,7 @@ class SessionInactivityServiceTest {
         ScheduledFuture<?> secondFuture = mock(ScheduledFuture.class);
         when(firstFuture.isDone()).thenReturn(false);
         when(secondFuture.isDone()).thenReturn(false);
-        doReturn(firstFuture, secondFuture).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        stubSchedule(taskScheduler, doReturn(firstFuture, secondFuture));
 
         GameSession session = playingSession("session-1", "Axi", "town-square");
         sessionManager.register(session);
@@ -103,12 +103,12 @@ class SessionInactivityServiceTest {
         );
 
         List<Runnable> scheduledTasks = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledTasks.add(invocation.getArgument(0));
             ScheduledFuture<?> future = mock(ScheduledFuture.class);
             when(future.isDone()).thenReturn(false);
             return future;
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         GameSession session = playingSession("session-1", "Axi", "town-square");
         sessionManager.register(session);
@@ -168,12 +168,12 @@ class SessionInactivityServiceTest {
         );
 
         List<Runnable> scheduledTasks = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledTasks.add(invocation.getArgument(0));
             ScheduledFuture<?> future = mock(ScheduledFuture.class);
             when(future.isDone()).thenReturn(false);
             return future;
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         GameSession session = playingSession("session-1", "Axi", "town-square");
         sessionManager.register(session);

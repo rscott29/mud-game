@@ -59,13 +59,15 @@ public final class PlayerStateSnapshotMapper {
                 player.getMaxMovement(),
                 player.getExperience(),
                 player.getGold(),
-                player.getInventory().stream().map(Item::getId).toList(),
+                player.getReputation(),
+                player.getInventory().stream().map(item -> item.getId()).toList(),
                 player.getEquippedWeaponId(),
                 player.getEquippedItemsSerialized(),
                 player.getRecallRoomId(),
                 cachedAt,
                 cachedQuests,
                 new ArrayList<>(player.getQuestState().getCompletedQuests()),
+                player.getQuestState().getDailyCompletionDays(),
                 followingNpcIds,
                 activeConsumableEffects
         );
@@ -94,6 +96,7 @@ public final class PlayerStateSnapshotMapper {
         player.setMovement(cached.movement());
         player.setMaxMovement(cached.maxMovement());
         player.setExperience(cached.experience());
+        player.setReputation(cached.reputation());
         player.setGold(cached.gold() == null ? 0 : cached.gold());
 
         if (cached.equippedItems() != null && !cached.equippedItems().isBlank()) {
@@ -111,6 +114,8 @@ public final class PlayerStateSnapshotMapper {
                 cached.completedQuests() == null ? new HashSet<>() : new HashSet<>(cached.completedQuests()),
                 restoreActiveQuests(cached.activeQuests())
         );
+
+        player.getQuestState().restoreDailyCompletionDays(cached.dailyCompletionDays());
 
         session.clearFollowers();
         session.restoreFollowers(cached.followingNpcIds());

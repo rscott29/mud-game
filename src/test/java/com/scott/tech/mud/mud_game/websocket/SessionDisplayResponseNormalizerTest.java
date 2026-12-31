@@ -1,5 +1,6 @@
 package com.scott.tech.mud.mud_game.websocket;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
 import com.scott.tech.mud.mud_game.model.Direction;
 import com.scott.tech.mud.mud_game.model.Npc;
@@ -13,6 +14,7 @@ import com.scott.tech.mud.mud_game.quest.QuestPrerequisites;
 import com.scott.tech.mud.mud_game.quest.QuestRewards;
 import com.scott.tech.mud.mud_game.quest.QuestService;
 import com.scott.tech.mud.mud_game.session.GameSession;
+import com.scott.tech.mud.mud_game.world.WorldLoader;
 import com.scott.tech.mud.mud_game.session.GameSessionManager;
 import com.scott.tech.mud.mud_game.world.WorldService;
 import com.scott.tech.mud.mud_game.config.ExperienceTableService;
@@ -64,7 +66,7 @@ class SessionDisplayResponseNormalizerTest {
     }
 
     @Test
-    void normalize_preservesShopPayloadWhenRoomRefreshExplicitlyIncludesIt() {
+    void normalize_preservesShopPayloadWhenRoomRefreshExplicitlyIncludesIt() throws Exception {
         GameSessionManager sessionManager = new GameSessionManager();
         WorldService worldService = mock(WorldService.class);
 
@@ -120,6 +122,12 @@ class SessionDisplayResponseNormalizerTest {
         assertThat(normalized.getFirst().room().shop()).isNotNull();
         assertThat(normalized.getFirst().room().shop().merchantName()).isEqualTo("Shopkeeper Rona");
         assertThat(normalized.getFirst().room().shop().listings()).hasSize(1);
+        var activities = new WorldLoader(new ObjectMapper()).load().activities();
+        when(worldService.getActivities()).thenReturn(activities);
+        player.setReputation(125);
+        var personal = normalizer.normalize(session, normalized);
+        assertThat(personal.getFirst().room().shop().listings().getFirst().price()).isEqualTo(7);
+        assertThat(normalized.getFirst().room().shop().listings().getFirst().price()).isEqualTo(8);
     }
 
     @Test

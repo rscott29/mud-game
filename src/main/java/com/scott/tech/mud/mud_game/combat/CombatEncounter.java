@@ -53,7 +53,7 @@ public class CombatEncounter {
         if (sessionId == null || sessionId.isBlank() || amount <= 0) {
             return;
         }
-        threatBySessionId.merge(sessionId, amount, Integer::sum);
+        threatBySessionId.merge(sessionId, amount, (current, added) -> current + added);
     }
 
     public synchronized void clearThreat(String sessionId) {

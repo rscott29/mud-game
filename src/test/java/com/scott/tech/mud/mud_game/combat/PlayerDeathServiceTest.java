@@ -74,12 +74,12 @@ class PlayerDeathServiceTest {
         assertThat(player.getInventory()).isEmpty();
         assertThat(player.getEquippedItem(EquipmentSlot.MAIN_WEAPON)).isEmpty();
         assertThat(wilds.getItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Hero's corpse");
         assertThat(outcome.leavesCorpse()).isTrue();
         assertThat(outcome.promptHtml()).contains("Shrine of Returning");
         assertThat(outcome.droppedItems())
-                .extracting(Item::getName)
+                .extracting(item -> item.getName())
                 .containsExactly("Practice Sword");
 
         verify(inventoryService).saveInventory("hero", List.of());
@@ -163,7 +163,7 @@ class PlayerDeathServiceTest {
 
                 assertThat(player.getInventory()).isEmpty();
                 assertThat(wilds.getItems())
-                                .extracting(Item::getName)
+                                .extracting(item -> item.getName())
                                 .containsExactly("Hero's corpse");
                 assertThat(outcome.leavesCorpse()).isTrue();
                 assertThat(outcome.droppedItems()).isEmpty();

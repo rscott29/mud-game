@@ -3,12 +3,11 @@ package com.scott.tech.mud.mud_game.session;
 import org.junit.jupiter.api.Test;
 import org.springframework.scheduling.TaskScheduler;
 
-import java.time.Instant;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -24,7 +23,7 @@ class DisconnectGracePeriodServiceTest {
         ScheduledFuture<?> secondFuture = mock(ScheduledFuture.class);
         when(firstFuture.isDone()).thenReturn(false);
         when(secondFuture.isDone()).thenReturn(false);
-        doReturn(firstFuture, secondFuture).when(scheduler).schedule(any(Runnable.class), any(Instant.class));
+        stubSchedule(scheduler, doReturn(firstFuture, secondFuture));
 
         DisconnectGracePeriodService service = new DisconnectGracePeriodService(scheduler);
 
@@ -42,10 +41,10 @@ class DisconnectGracePeriodServiceTest {
         when(future.isDone()).thenReturn(false);
 
         Runnable[] scheduledTask = new Runnable[1];
-        doAnswer(invocation -> {
+        stubSchedule(scheduler, doAnswer(invocation -> {
             scheduledTask[0] = invocation.getArgument(0);
             return future;
-        }).when(scheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         DisconnectGracePeriodService service = new DisconnectGracePeriodService(scheduler);
         AtomicInteger broadcasts = new AtomicInteger();
@@ -65,7 +64,7 @@ class DisconnectGracePeriodServiceTest {
         TaskScheduler scheduler = mock(TaskScheduler.class);
         ScheduledFuture<?> future = mock(ScheduledFuture.class);
         when(future.isDone()).thenReturn(false);
-        doReturn(future).when(scheduler).schedule(any(Runnable.class), any(Instant.class));
+        stubSchedule(scheduler, doReturn(future));
 
         DisconnectGracePeriodService service = new DisconnectGracePeriodService(scheduler);
         service.scheduleDisconnectBroadcast("Alice", () -> {});

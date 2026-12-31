@@ -16,7 +16,7 @@ import java.util.Locale;
  * REST controller exposing class skill progression data.
  */
 @RestController
-@RequestMapping("/api/skills")
+@RequestMapping("/api/skills/{characterClass}")
 public class SkillProgressionController {
 
     private final SkillTableService skillTableService;
@@ -28,7 +28,7 @@ public class SkillProgressionController {
     /**
      * Returns all skills for a given class, sorted by unlock level.
      */
-    @GetMapping("/{characterClass}")
+    @GetMapping
     public ResponseEntity<ClassSkillsResponse> getSkillsForClass(@PathVariable String characterClass) {
         String normalizedClass = characterClass.trim().toLowerCase(Locale.ROOT).replace(" ", "-");
         
@@ -71,7 +71,7 @@ public class SkillProgressionController {
      * Returns active (castable) skills for a class at a given level.
      * Used by the quick-cast UI during combat.
      */
-    @GetMapping("/{characterClass}/active")
+    @GetMapping("/active")
     public ResponseEntity<ActiveSkillsResponse> getActiveSkillsForClass(
             @PathVariable String characterClass,
             @org.springframework.web.bind.annotation.RequestParam(defaultValue = "1") int level

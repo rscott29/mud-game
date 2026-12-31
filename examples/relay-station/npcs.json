@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chief",
+    "name": "Chief Pax",
+    "description": "Pax is checking the manifest.",
+    "keywords": ["pax", "chief"],
+    "talkTemplates": ["Keep the freight tracks clear."]
+  },
+  {
+    "id": "loader",
+    "name": "Freight Drone",
+    "description": "Its warning beacon flashes.",
+    "keywords": ["drone"],
+    "combatTarget": true,
+    "respawns": false,
+    "maxHealth": 6,
+    "minDamage": 1,
+    "maxDamage": 2
+  }
+]

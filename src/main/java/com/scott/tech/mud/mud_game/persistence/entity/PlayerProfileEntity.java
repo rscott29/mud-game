@@ -82,6 +82,9 @@ public class PlayerProfileEntity {
     @Column(name = "experience", nullable = false)
     private int experience = 0;
 
+    @Column(name = "town_reputation", nullable = false)
+    private int reputation;
+
     @Column(name = "gold", nullable = false)
     private int gold = 0;
 
@@ -90,6 +93,9 @@ public class PlayerProfileEntity {
 
     @Column(name = "completed_quests", columnDefinition = "TEXT")
     private String completedQuests;
+
+    @Column(name = "daily_quest_days", columnDefinition = "TEXT")
+    private String dailyQuestDays;
 
     @Column(name = "last_seen_at", nullable = false)
     private Instant lastSeenAt;
@@ -123,8 +129,11 @@ public class PlayerProfileEntity {
     public String  getEquippedItems()     { return equippedItems; }
     public String  getRecallRoomId()      { return recallRoomId; }
     public int     getExperience()        { return experience; }
+    public int getReputation() { return reputation; }
+    public void setReputation(int points) { reputation = points; }
     public int     getGold()              { return gold; }
     public String  getActiveQuests()      { return activeQuests; }
+    public String  getDailyQuestDays()    { return dailyQuestDays; }
     public String  getCompletedQuests()   { return completedQuests; }
     public Instant getLastSeenAt()        { return lastSeenAt; }
 
@@ -154,6 +163,7 @@ public class PlayerProfileEntity {
     public void setExperience(int experience)            { this.experience = experience; }
     public void setGold(int gold)                        { this.gold = gold; }
     public void setActiveQuests(String activeQuests)     { this.activeQuests = activeQuests; }
+    public void setDailyQuestDays(String days)          { this.dailyQuestDays = days; }
     public void setCompletedQuests(String completedQuests) { this.completedQuests = completedQuests; }
     public void setLastSeenAt(Instant lastSeenAt)         { this.lastSeenAt = lastSeenAt; }
 }

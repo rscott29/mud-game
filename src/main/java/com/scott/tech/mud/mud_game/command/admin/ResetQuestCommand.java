@@ -179,9 +179,7 @@ public class ResetQuestCommand implements GameCommand {
         }
 
         // Persist to database
-        playerProfileService.updateCompletedQuests(
-                targetPlayer.getName(), 
-                targetPlayer.getQuestState().getCompletedQuests());
+        playerProfileService.updateQuestState(targetPlayer.getName(), targetPlayer.getQuestState());
         
         // Update cache
         stateCache.cache(targetSession);

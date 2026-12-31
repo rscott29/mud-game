@@ -4,7 +4,9 @@ import com.scott.tech.mud.mud_game.consumable.ActiveConsumableEffect;
 import com.scott.tech.mud.mud_game.exception.SessionStateException;
 import com.scott.tech.mud.mud_game.model.Direction;
 import com.scott.tech.mud.mud_game.model.Player;
+import com.scott.tech.mud.mud_game.model.Reputation;
 import com.scott.tech.mud.mud_game.model.Room;
+import com.scott.tech.mud.mud_game.model.Shop;
 import com.scott.tech.mud.mud_game.model.SessionState;
 import com.scott.tech.mud.mud_game.world.WorldService;
 
@@ -82,6 +84,22 @@ public class GameSession {
 
     public Room getCurrentRoom() {
         return worldService.getRoom(player.getCurrentRoomId());
+    }
+
+    public Reputation reputationRules() {
+        var activities = worldService.getActivities();
+        return activities == null ? null : activities.reputation();
+    }
+
+    public int shopDiscount(Shop shop) {
+        Reputation rules = reputationRules();
+        return rules == null ? 0 : rules.discount(player.getReputation(), shop.getMerchantNpcId());
+    }
+
+    public Shop currentShop() {
+        Room room = getCurrentRoom();
+        Shop shop = room == null ? null : room.getShop();
+        return shop == null ? null : shop.discountedBy(shopDiscount(shop));
     }
 
     /** Convenience accessor so commands don't need to reach through WorldService. */

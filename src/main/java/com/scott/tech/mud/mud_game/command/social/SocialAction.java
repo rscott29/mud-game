@@ -1,9 +1,9 @@
 package com.scott.tech.mud.mud_game.command.social;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.scott.tech.mud.mud_game.config.WorldFiles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -99,7 +99,7 @@ public record SocialAction(
     }
 
     private static SocialCatalog loadCatalog() {
-        try (InputStream is = new ClassPathResource(CONFIG_PATH).getInputStream()) {
+        try (InputStream is = WorldFiles.open(CONFIG_PATH)) {
             SocialActionsFile file = new ObjectMapper().readValue(is, SocialActionsFile.class);
             SocialCatalog catalog = buildCatalog(file);
             log.info("Loaded {} social actions from {}", catalog.ordered().size(), CONFIG_PATH);

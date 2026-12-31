@@ -5,7 +5,6 @@ import com.scott.tech.mud.mud_game.command.core.GameCommand;
 import com.scott.tech.mud.mud_game.command.room.RoomAction;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.model.Room;
@@ -21,7 +20,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Command to accept a quest from an NPC.
@@ -52,17 +50,18 @@ public class AcceptCommand implements GameCommand {
 
         if (availableQuests.isEmpty()) {
             return CommandResult.of(roomUpdateWithNarrative(session,
-                    "There are no quests available in this room."));
+                    BoardCommand.isPresent(room, questService) ? Messages.get("command.hint.board")
+                            : "There are no quests available in this room."));
         }
 
         if (args == null || args.isBlank()) {
             AvailableQuest contextualQuest = resolveContextualQuest(session, availableQuests);
             if (contextualQuest != null) {
-                return acceptQuest(session, player, contextualQuest);
+                return acceptQuest(session, contextualQuest.quest);
             }
 
             if (availableQuests.size() == 1) {
-                return acceptQuest(session, player, availableQuests.getFirst());
+                return acceptQuest(session, availableQuests.getFirst().quest);
             }
 
             return showAvailableQuests(session, availableQuests);
@@ -75,7 +74,7 @@ public class AcceptCommand implements GameCommand {
             return showAvailableQuests(session, availableQuests);
         }
 
-        return acceptQuest(session, player, match);
+        return acceptQuest(session, match.quest);
     }
 
     private List<AvailableQuest> collectAvailableQuests(Player player, Room room) {
@@ -148,8 +147,14 @@ public class AcceptCommand implements GameCommand {
                 .trim();
     }
 
-    private CommandResult acceptQuest(GameSession session, Player player, AvailableQuest match) {
-        QuestStartResult result = questService.startQuest(player, match.quest.id());
+    private CommandResult acceptQuest(GameSession session, Quest quest) {
+        return startQuest(session, quest, questService, defendObjectiveRuntimeService);
+    }
+
+    static CommandResult startQuest(GameSession session, Quest quest, QuestService questService,
+                                    DefendObjectiveRuntimeService defendObjectiveRuntimeService) {
+        Player player = session.getPlayer();
+        QuestStartResult result = questService.startQuest(player, quest.id());
         
         if (!result.success()) {
             return CommandResult.of(GameResponse.error(result.errorMessage()));
@@ -168,14 +173,14 @@ public class AcceptCommand implements GameCommand {
         List<GameResponse> responses = new ArrayList<>();
         List<String> narrativeParts = new ArrayList<>(result.dialogue());
         narrativeParts.addAll(result.objectiveStartMessages());
-        String underlevelWarning = QuestPresentation.buildUnderlevelWarning(match.quest, player.getLevel());
+        String underlevelWarning = QuestPresentation.buildUnderlevelWarning(quest, player.getLevel());
         if (!underlevelWarning.isBlank()) {
             narrativeParts.addFirst(underlevelWarning);
         }
         String narrative = String.join("<br>", narrativeParts);
         responses.add(roomUpdateWithNarrative(session, narrative));
         responses.add(GameResponse.narrative(
-                Messages.fmt("quest.started", "quest", match.quest.name())));
+                Messages.fmt("quest.started", "quest", quest.name())));
 
         if (result.objectiveStartRoomMessage() != null && !result.objectiveStartRoomMessage().isBlank()) {
             return CommandResult.withAction(
@@ -220,11 +225,9 @@ public class AcceptCommand implements GameCommand {
         return CommandResult.of(roomUpdateWithNarrative(session, sb.toString()));
     }
 
-    private GameResponse roomUpdateWithNarrative(GameSession session, String narrative) {
+    private static GameResponse roomUpdateWithNarrative(GameSession session, String narrative) {
         Room room = session.getCurrentRoom();
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
         return GameResponse.roomUpdate(
                 room,
                 narrative,

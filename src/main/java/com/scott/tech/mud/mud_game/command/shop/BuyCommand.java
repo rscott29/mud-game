@@ -6,14 +6,12 @@ import com.scott.tech.mud.mud_game.command.room.RoomAction;
 import com.scott.tech.mud.mud_game.config.ExperienceTableService;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.model.Shop;
 import com.scott.tech.mud.mud_game.session.GameSession;
 
 import java.util.List;
-import java.util.Set;
 
 public class BuyCommand implements GameCommand {
 
@@ -30,7 +28,7 @@ public class BuyCommand implements GameCommand {
     @Override
     public CommandResult execute(GameSession session) {
         Room room = session.getCurrentRoom();
-        Shop shop = shopService.getShop(room);
+        Shop shop = shopService.getShop(session);
         if (shop == null) {
             return CommandResult.of(GameResponse.error(Messages.get("command.shop.no_shop")));
         }
@@ -59,7 +57,7 @@ public class BuyCommand implements GameCommand {
             ));
         }
 
-        if (!shopService.canAfford(session, listing)) {
+        if (!shopService.buy(session, listing)) {
             Player player = session.getPlayer();
             int shortfall = Math.max(0, listing.price() - player.getGold());
             return CommandResult.of(GameResponse.error(Messages.fmt(
@@ -70,8 +68,6 @@ public class BuyCommand implements GameCommand {
                     "shortfall", String.valueOf(shortfall)
             )));
         }
-
-        shopService.buy(session, listing);
 
         Player player = session.getPlayer();
         String merchant = merchantName(room, shop);
@@ -87,19 +83,19 @@ public class BuyCommand implements GameCommand {
                         "merchant", merchant
                 )),
                 GameResponse.inventoryUpdate(views).withPlayerStats(player, xpTables),
-                GameResponse.roomRefresh(room, Messages.fmt(
+                GameResponse.shopRefresh(room, Messages.fmt(
                         "command.shop.buy.success",
                         "item", listing.item().getName(),
                         "price", String.valueOf(listing.price()),
                         "merchant", merchant
-                ), List.of(), session.getDiscoveredHiddenExits(room.getId()), Set.of(), true)
+                ), session.getDiscoveredHiddenExits(room.getId()), shop)
         );
     }
 
     private String merchantName(Room room, Shop shop) {
         return room.getNpcs().stream()
                 .filter(npc -> shop.getMerchantNpcId().equals(npc.getId()))
-                .map(Npc::getName)
+                .map(npc -> npc.getName())
                 .findFirst()
                 .orElse(shop.getMerchantNpcId());
     }

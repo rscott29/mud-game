@@ -1,6 +1,9 @@
 package com.scott.tech.mud.mud_game.model;
 
+import org.springframework.lang.NonNull;
+
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -22,11 +25,11 @@ public final class ModerationPreferences {
         this.blockedCategories = blockedCategories;
     }
 
-    public static ModerationPreferences defaults() {
+    public static @NonNull ModerationPreferences defaults() {
         return new ModerationPreferences(EnumSet.copyOf(DEFAULT_BLOCKED));
     }
 
-    public static ModerationPreferences fromSerialized(String serialized) {
+    public static @NonNull ModerationPreferences fromSerialized(String serialized) {
         if (serialized == null) {
             return defaults();
         }
@@ -34,7 +37,7 @@ public final class ModerationPreferences {
         EnumSet<ModerationCategory> blocked = EnumSet.noneOf(ModerationCategory.class);
         for (String token : serialized.split(",")) {
             ModerationCategory.fromId(token)
-                    .filter(ModerationCategory::userSelectable)
+                    .filter(category -> category.userSelectable())
                     .ifPresent(blocked::add);
         }
 
@@ -84,10 +87,10 @@ public final class ModerationPreferences {
         return new ModerationPreferences(EnumSet.copyOf(blockedCategories));
     }
 
-    public String serialize() {
-        return ModerationCategory.configurableValues().stream()
+    public @NonNull String serialize() {
+        return Objects.requireNonNull(ModerationCategory.configurableValues().stream()
                 .filter(blockedCategories::contains)
-                .map(ModerationCategory::id)
-                .collect(Collectors.joining(","));
+                .map(category -> category.id())
+                .collect(Collectors.joining(",")));
     }
 }

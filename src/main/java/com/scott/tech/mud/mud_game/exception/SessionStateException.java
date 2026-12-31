@@ -6,6 +6,8 @@ package com.scott.tech.mud.mud_game.exception;
  * trying to transition out of the terminal {@code DISCONNECTED} state.
  */
 public class SessionStateException extends GameException {
+    @java.io.Serial
+    private static final long serialVersionUID = 1L;
 
     public SessionStateException(String message) {
         super(message);

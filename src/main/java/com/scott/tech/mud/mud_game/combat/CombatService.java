@@ -1,11 +1,13 @@
 package com.scott.tech.mud.mud_game.combat;
 
+import com.scott.tech.mud.mud_game.combat.event.NpcDamaged;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.quest.ObjectiveEncounterRuntimeService;
 import com.scott.tech.mud.mud_game.quest.QuestService;
 import com.scott.tech.mud.mud_game.session.GameSession;
 import com.scott.tech.mud.mud_game.world.WorldService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -28,19 +30,22 @@ public class CombatService {
     private final QuestService questService;
     private final ObjectiveEncounterRuntimeService objectiveEncounterRuntimeService;
     private final WorldService worldService;
+    private final ApplicationEventPublisher events;
 
     public CombatService(CombatState combatState,
                          CombatStatsResolver statsResolver,
                          CombatNarrator narrator,
                          QuestService questService,
                          ObjectiveEncounterRuntimeService objectiveEncounterRuntimeService,
-                         WorldService worldService) {
+                         WorldService worldService,
+                         ApplicationEventPublisher events) {
         this.combatState = combatState;
         this.statsResolver = statsResolver;
         this.narrator = narrator;
         this.questService = questService;
         this.objectiveEncounterRuntimeService = objectiveEncounterRuntimeService;
         this.worldService = worldService;
+        this.events = events;
     }
 
     public record AttackResult(
@@ -68,6 +73,14 @@ public class CombatService {
         }
     }
 
+    private int applyPlayerDamage(GameSession session, CombatEncounter encounter, int damage) {
+        int dealt = encounter.applyDamage(damage);
+        if (dealt > 0 && Npc.isInstanceId(encounter.getTarget().getId())) {
+            events.publishEvent(new NpcDamaged(session, encounter.getTarget().getId(), !encounter.isAlive()));
+        }
+        return dealt;
+    }
+
     public AttackResult executePlayerAttack(GameSession session, CombatEncounter encounter) {
         Player player = session.getPlayer();
         synchronized (encounter) {
@@ -88,7 +101,7 @@ public class CombatService {
                 );
             }
 
-            int actualDamage = encounter.applyDamage(calculatePlayerDamage(stats));
+            int actualDamage = applyPlayerDamage(session, encounter, calculatePlayerDamage(stats));
             encounter.addThreat(session.getSessionId(), Math.max(1, actualDamage));
             StringBuilder message = new StringBuilder(narrator.playerHit(player, stats, target, actualDamage));
             StringBuilder partyMessage = new StringBuilder(narrator.playerHitForParty(player, stats, target, actualDamage));
@@ -176,7 +189,7 @@ public class CombatService {
                 beforeApplyDamage.run();
             }
 
-            int actualDamage = encounter.applyDamage(rawDamage);
+            int actualDamage = applyPlayerDamage(session, encounter, rawDamage);
             encounter.addThreat(session.getSessionId(), Math.max(1, actualDamage));
 
             StringBuilder message = new StringBuilder(playerMessageFactory.apply(actualDamage));

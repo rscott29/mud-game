@@ -74,7 +74,7 @@ public class PartyService {
 
         List<String> followerSessionIds = leaderByMemberSessionId.entrySet().stream()
                 .filter(entry -> Objects.equals(entry.getValue(), sessionId))
-                .map(Map.Entry::getKey)
+                .map(entry -> entry.getKey())
                 .toList();
         if (!followerSessionIds.isEmpty()) {
             affectedSessionIds.add(sessionId);
@@ -148,7 +148,7 @@ public class PartyService {
     public List<GameSession> getPartySessions(String sessionId, GameSessionManager sessionManager) {
         return getPartySessionIds(sessionId).stream()
                 .map(sessionManager::get)
-                .flatMap(java.util.Optional::stream)
+                .flatMap(optional -> optional.stream())
                 .toList();
     }
 
@@ -171,9 +171,9 @@ public class PartyService {
 
         return leaderByMemberSessionId.entrySet().stream()
                 .filter(entry -> Objects.equals(entry.getValue(), leaderSessionId))
-                .map(Map.Entry::getKey)
+                .map(entry -> entry.getKey())
                 .map(sessionManager::get)
-                .flatMap(java.util.Optional::stream)
+                .flatMap(optional -> optional.stream())
                 .filter(session -> session.getPlayer().isAlive())
                 .filter(session -> Objects.equals(roomId, session.getPlayer().getCurrentRoomId()))
                 .toList();

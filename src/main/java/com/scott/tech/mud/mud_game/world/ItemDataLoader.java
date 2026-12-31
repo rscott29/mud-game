@@ -1,6 +1,7 @@
 package com.scott.tech.mud.mud_game.world;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.scott.tech.mud.mud_game.config.WorldFiles;
 import com.scott.tech.mud.mud_game.consumable.ConsumableEffect;
 import com.scott.tech.mud.mud_game.consumable.ConsumableEffectType;
 import com.scott.tech.mud.mud_game.exception.WorldLoadException;
@@ -8,7 +9,6 @@ import com.scott.tech.mud.mud_game.model.EquipmentSlot;
 import com.scott.tech.mud.mud_game.model.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
@@ -36,12 +36,12 @@ final class ItemDataLoader {
 
     Map<String, Item> load() throws Exception {
         ItemData[] itemDataArray = objectMapper.readValue(
-                new ClassPathResource(ITEMS_FILE).getInputStream(), ItemData[].class);
+                WorldFiles.open(ITEMS_FILE), ItemData[].class);
 
         Map<String, Item> map = new HashMap<>();
         for (ItemData i : itemDataArray) {
             List<com.scott.tech.mud.mud_game.model.ItemTrigger> triggers = i.getTriggers().stream()
-                    .map(ItemData.TriggerData::toItemTrigger)
+                    .map(trigger -> trigger.toItemTrigger())
                     .filter(t -> t != null)
                     .toList();
             validateItemCombatConfig(i);
@@ -49,10 +49,10 @@ final class ItemDataLoader {
             Item.CombatStats combatStats = toCombatStats(i.getCombatStats());
             EquipmentSlot equipmentSlot = resolveEquipmentSlot(i);
             List<com.scott.tech.mud.mud_game.model.NpcSceneOverride> pickupNpcScenes = i.getPickupNpcScenes().stream()
-                    .map(ItemData.PickupNpcSceneData::toNpcSceneOverride)
+                    .map(scene -> scene.toNpcSceneOverride())
                     .toList();
             List<ConsumableEffect> consumableEffects = i.getConsumableEffects().stream()
-                    .map(ItemData.ConsumableEffectData::toConsumableEffect)
+                    .map(effect -> effect.toConsumableEffect())
                     .filter(effect -> effect != null)
                     .toList();
             if (map.put(i.getId(), new Item(i.getId(), i.getName(), i.getDescription(), i.getKeywords(),
@@ -122,10 +122,13 @@ final class ItemDataLoader {
         for (int i = 0; i < item.getConsumableEffects().size(); i++) {
             ItemData.ConsumableEffectData effect = item.getConsumableEffects().get(i);
             String effectLabel = "Item '" + itemId + "' consumableEffects[" + i + "]";
-            ConsumableEffectType type = effect == null ? null : effect.resolveType();
+            if (effect == null) {
+                throw new WorldLoadException(effectLabel + " must not be null");
+            }
+            ConsumableEffectType type = effect.resolveType();
             if (type == null) {
                 throw new WorldLoadException(effectLabel + " has unknown type '"
-                        + (effect == null ? null : effect.getType()) + "'");
+                        + effect.getType() + "'");
             }
             if (effect.getAmount() <= 0) {
                 throw new WorldLoadException(effectLabel + " must define amount > 0");

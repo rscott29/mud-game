@@ -4,7 +4,6 @@ import com.scott.tech.mud.mud_game.command.core.CommandResult;
 import com.scott.tech.mud.mud_game.command.core.GameCommand;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.service.MapSnapshotService;
@@ -86,9 +85,7 @@ public class TeleportCommand implements GameCommand {
                 .map(s -> s.getPlayer().getName())
                 .collect(Collectors.toList());
 
-        Set<String> invIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> invIds = session.getPlayer().inventoryItemIds();
 
         String targetLabel = switch (target.kind) {
             case PLAYER -> Messages.fmt("command.teleport.target_label.player", "name", target.displayName);

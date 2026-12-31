@@ -5,12 +5,12 @@ import com.scott.tech.mud.mud_game.dto.GameResponse;
 import com.scott.tech.mud.mud_game.session.GameSessionManager;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
-import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -124,7 +124,7 @@ public class WorldBroadcaster {
             } else {
                 taskScheduler.schedule(
                         () -> closeQuietly(ws),
-                        Instant.now().plus(closeDelay)
+                        Objects.requireNonNull(Instant.now().plus(closeDelay))
                 );
             }
         }
@@ -132,7 +132,7 @@ public class WorldBroadcaster {
 
     private void closeQuietly(WebSocketSession ws) {
         try {
-            ws.close(CloseStatus.NORMAL);
+            ws.close();
         } catch (Exception e) {
             // Log silently if already closed
         }

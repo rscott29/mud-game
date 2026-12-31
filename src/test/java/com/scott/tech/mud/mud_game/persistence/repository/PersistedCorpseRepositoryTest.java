@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.lang.NonNull;
 
 import java.time.Instant;
 import java.util.List;
@@ -28,7 +29,7 @@ class PersistedCorpseRepositoryTest {
         List<PersistedCorpseEntity> live = repository.findAllByExpiresAtAfterOrderByCreatedAtAsc(now);
 
         assertThat(live)
-                .extracting(PersistedCorpseEntity::getCorpseId)
+                .extracting(corpse -> corpse.getCorpseId())
                 .containsExactly("c2", "c1");
     }
 
@@ -42,11 +43,11 @@ class PersistedCorpseRepositoryTest {
         List<PersistedCorpseEntity> expired = repository.findAllByExpiresAtLessThanEqual(now);
 
         assertThat(expired)
-                .extracting(PersistedCorpseEntity::getCorpseId)
+                .extracting(corpse -> corpse.getCorpseId())
                 .containsExactlyInAnyOrder("expired1", "expired2");
     }
 
-    private static PersistedCorpseEntity corpse(String id, Instant created, Instant expires) {
+    private static @NonNull PersistedCorpseEntity corpse(String id, Instant created, Instant expires) {
         return new PersistedCorpseEntity(id, "room_1", "alice", "", created, expires);
     }
 }

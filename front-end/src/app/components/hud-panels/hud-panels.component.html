@@ -6,7 +6,7 @@
       <div class="hud-quests" aria-label="Quest tracker">
         <div class="hud-quests__title">Quests</div>
         @if (log.quests.length === 0) {
-          <div class="hud-quests__empty">No active quests. Look for NPCs with quests to accept.</div>
+          <div class="hud-quests__empty">No active quests. Talk to people nearby or look for posted jobs.</div>
         } @else {
           @for (quest of log.quests; track quest.id) {
             <div class="hud-quests__entry">

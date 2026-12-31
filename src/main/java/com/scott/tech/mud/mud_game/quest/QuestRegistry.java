@@ -49,9 +49,9 @@ class QuestRegistry {
         return java.util.Collections.unmodifiableMap(quests);
     }
 
-    List<Quest> forNpc(String npcId) {
+    List<Quest> forGiver(String giverId) {
         return quests.values().stream()
-                .filter(q -> npcId.equals(q.giver()))
+                .filter(q -> giverId.equals(q.giver()))
                 .toList();
     }
 }

@@ -6,7 +6,6 @@ import com.scott.tech.mud.mud_game.command.room.RoomAction;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
 import com.scott.tech.mud.mud_game.model.Direction;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Room;
 import com.scott.tech.mud.mud_game.quest.PlayerQuestState;
 import com.scott.tech.mud.mud_game.session.GameSession;
@@ -14,7 +13,6 @@ import com.scott.tech.mud.mud_game.session.GameSession;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Carefully searches the current room for hidden exits.
@@ -91,9 +89,7 @@ public class InvestigateCommand implements GameCommand {
 
     private GameResponse roomUpdateWithNarrative(GameSession session, String narrative) {
         Room room = session.getCurrentRoom();
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
         return GameResponse.roomUpdate(
                 room,
                 narrative,

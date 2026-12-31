@@ -177,7 +177,7 @@ final class QuestObjectiveProgressHandlerRegistry {
             QuestService.DefendObjectiveStartData startData = new QuestService.DefendObjectiveStartData(
                     roomId,
                     targetName,
-                    spawnedNpcs.stream().map(Npc::getId).toList(),
+                    spawnedNpcs.stream().map(npc -> npc.getId()).toList(),
                     attackHint,
                     context.objective().targetHealth(),
                     context.objective().timeLimitSeconds(),

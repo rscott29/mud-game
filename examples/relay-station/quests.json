@@ -1,0 +1,12 @@
+[
+  {
+    "id": "inventory_check",
+    "name": "Check the Manifest",
+    "description": "Report to the shift supervisor.",
+    "giver": "dispatch",
+    "objectives": [
+      { "id": "report", "type": "TALK_TO", "target": "chief", "description": "Speak to Chief Pax." }
+    ],
+    "rewards": { "xp": 2, "gold": 3 }
+  }
+]

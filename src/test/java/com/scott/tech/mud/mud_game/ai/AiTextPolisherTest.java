@@ -5,8 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.ai.chat.client.ChatClient;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.RETURNS_SELF;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -20,12 +21,10 @@ class AiTextPolisherTest {
     @BeforeEach
     void setUp() {
         chatClient = mock(ChatClient.class);
-        requestSpec = mock(ChatClient.ChatClientRequestSpec.class);
+        requestSpec = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
         callSpec = mock(ChatClient.CallResponseSpec.class);
 
         when(chatClient.prompt()).thenReturn(requestSpec);
-        when(requestSpec.system(anyString())).thenReturn(requestSpec);
-        when(requestSpec.user(anyString())).thenReturn(requestSpec);
         when(requestSpec.call()).thenReturn(callSpec);
     }
 
@@ -67,7 +66,7 @@ class AiTextPolisherTest {
         polisher.polish("{name} greets {player}.", AiTextPolisher.Style.NPC_DIALOGUE, AiTextPolisher.Tone.PLAYFUL);
 
         ArgumentCaptor<String> userMessage = ArgumentCaptor.forClass(String.class);
-        verify(requestSpec).user(userMessage.capture());
+        verify(requestSpec).user(mockArg(userMessage.capture()));
         assertThat(userMessage.getValue())
                 .contains("Tone guidance:")
                 .contains("playful");

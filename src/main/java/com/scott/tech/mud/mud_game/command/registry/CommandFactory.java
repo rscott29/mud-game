@@ -33,6 +33,7 @@ import com.scott.tech.mud.mud_game.command.strike.StrikeService;
 import com.scott.tech.mud.mud_game.command.strike.StrikeValidator;
 import com.scott.tech.mud.mud_game.consumable.ConsumableEffectService;
 import com.scott.tech.mud.mud_game.dto.CommandRequest;
+import com.scott.tech.mud.mud_game.event.WorldEventService;
 import com.scott.tech.mud.mud_game.party.PartyService;
 import com.scott.tech.mud.mud_game.persistence.cache.PlayerStateCache;
 import com.scott.tech.mud.mud_game.persistence.service.DiscoveredExitService;
@@ -104,6 +105,7 @@ public class CommandFactory {
                           UtterService utterService,
                           StrikeValidator strikeValidator,
                           StrikeService strikeService,
+                          WorldEventService worldEventService,
                           MapSnapshotService mapSnapshotService) {
                 this.deps = buildDependencies(
                     taskScheduler,
@@ -150,6 +152,7 @@ public class CommandFactory {
                     utterService,
                     strikeValidator,
                     strikeService,
+                    worldEventService,
                     mapSnapshotService
                 );
     }
@@ -198,6 +201,7 @@ public class CommandFactory {
                                                          UtterService utterService,
                                                          StrikeValidator strikeValidator,
                                                          StrikeService strikeService,
+                                                         WorldEventService worldEventService,
                                                          MapSnapshotService mapSnapshotService) {
         return new CommandDependencies(
                 taskScheduler,
@@ -244,6 +248,7 @@ public class CommandFactory {
                 utterService,
                 strikeValidator,
                 strikeService,
+                worldEventService,
                 mapSnapshotService
         );
     }

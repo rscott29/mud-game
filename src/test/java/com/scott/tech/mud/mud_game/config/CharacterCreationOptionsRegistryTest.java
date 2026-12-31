@@ -22,7 +22,7 @@ class CharacterCreationOptionsRegistryTest {
         CharacterCreationOptionsRegistry registry = new CharacterCreationOptionsRegistry(new ObjectMapper());
 
         assertThat(registry.findRace("dragonborn"))
-                .map(CharacterCreationOptionsRegistry.RaceOption::name)
+                .map(race -> race.name())
                 .hasValue("Dragonborn");
         assertThat(registry.resolvePronouns("zir"))
                 .map(selection -> selection.subject() + "/" + selection.object() + "/" + selection.possessive())

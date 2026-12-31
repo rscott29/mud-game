@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.stubSchedule;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -74,10 +75,10 @@ class MoveServiceTest {
                 .thenReturn("Mira gives {player} a long, thoughtful look.");
 
         List<ScheduledCall> scheduledCalls = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledCalls.add(new ScheduledCall(invocation.getArgument(0), invocation.getArgument(1)));
             return new NoOpScheduledFuture();
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
         Room nextRoom = new Room(
@@ -116,7 +117,7 @@ class MoveServiceTest {
         ArgumentCaptor<GameResponse> roomBroadcasts = ArgumentCaptor.forClass(GameResponse.class);
         verify(broadcaster, times(2)).broadcastToRoom(anyString(), roomBroadcasts.capture(), eq("session-1"));
         assertThat(roomBroadcasts.getAllValues())
-                .extracting(GameResponse::message)
+                .extracting(response -> response.message())
                 .containsExactlyInAnyOrder(
                         "Hero slips north like a shadow.",
                         "Hero emerges from the south."
@@ -151,10 +152,10 @@ class MoveServiceTest {
                 .thenReturn("Obi does a tiny victory lap around {player}.");
 
         List<ScheduledCall> scheduledCalls = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledCalls.add(new ScheduledCall(invocation.getArgument(0), invocation.getArgument(1)));
             return new NoOpScheduledFuture();
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
         Room nextRoom = new Room(
@@ -213,10 +214,10 @@ class MoveServiceTest {
         when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
 
         List<ScheduledCall> scheduledCalls = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledCalls.add(new ScheduledCall(invocation.getArgument(0), invocation.getArgument(1)));
             return new NoOpScheduledFuture();
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
         Room nextRoom = new Room(
@@ -253,7 +254,7 @@ class MoveServiceTest {
 
         assertThat(scheduledCalls).hasSize(3);
         assertThat(scheduledCalls)
-                .extracting(ScheduledCall::at)
+                .extracting(call -> call.at())
                 .isSortedAccordingTo(Comparator.naturalOrder());
 
         scheduledCalls.forEach(call -> call.task().run());
@@ -261,7 +262,7 @@ class MoveServiceTest {
         ArgumentCaptor<GameResponse> responses = ArgumentCaptor.forClass(GameResponse.class);
         verify(broadcaster, times(3)).sendRoomFlavorToSession(eq("session-1"), responses.capture());
         assertThat(responses.getAllValues())
-                .extracting(GameResponse::message)
+                .extracting(response -> response.message())
                 .containsExactlyInAnyOrder(
                         "Mira studies Hero carefully.",
                         "Tobin offers Hero a crooked grin.",
@@ -321,10 +322,10 @@ class MoveServiceTest {
         when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
 
         List<ScheduledCall> scheduledCalls = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledCalls.add(new ScheduledCall(invocation.getArgument(0), invocation.getArgument(1)));
             return new NoOpScheduledFuture();
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
         Room nextRoom = new Room(
@@ -377,10 +378,10 @@ class MoveServiceTest {
         when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
 
         List<ScheduledCall> scheduledCalls = new ArrayList<>();
-        doAnswer(invocation -> {
+        stubSchedule(taskScheduler, doAnswer(invocation -> {
             scheduledCalls.add(new ScheduledCall(invocation.getArgument(0), invocation.getArgument(1)));
             return new NoOpScheduledFuture();
-        }).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        }));
 
         Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
         Room nextRoom = new Room(
@@ -428,7 +429,7 @@ class MoveServiceTest {
 
         when(ambientEventService.getRandomAmbientEvent(anyString())).thenReturn(Optional.empty());
         when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
-        doReturn(new NoOpScheduledFuture()).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        stubSchedule(taskScheduler, doReturn(new NoOpScheduledFuture()));
 
         Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
         Room nextRoom = new Room("grove", "Whispering Grove", "Trees lean close here.", new EnumMap<>(Direction.class), List.of(), List.of());
@@ -455,7 +456,7 @@ class MoveServiceTest {
         ArgumentCaptor<GameResponse> responses = ArgumentCaptor.forClass(GameResponse.class);
         verify(broadcaster, times(2)).broadcastToRoom(anyString(), responses.capture(), eq("session-1"));
         assertThat(responses.getAllValues())
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .containsOnly(GameResponse.Type.ROOM_ACTION);
     }
 
@@ -471,7 +472,7 @@ class MoveServiceTest {
 
                 when(ambientEventService.getRandomAmbientEvent(anyString())).thenReturn(Optional.empty());
                 when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
-                doReturn(new NoOpScheduledFuture()).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+                stubSchedule(taskScheduler, doReturn(new NoOpScheduledFuture()));
 
                 Room startRoom = new Room("start", "Trail", "A dusty trail.", exits(Direction.NORTH, "grove"), List.of(), List.of());
                 Room nextRoom = new Room("grove", "Whispering Grove", "Trees lean close here.", new EnumMap<>(Direction.class), List.of(), List.of());
@@ -518,7 +519,7 @@ class MoveServiceTest {
 
                 when(ambientEventService.getRandomAmbientEvent(anyString())).thenReturn(Optional.empty());
                 when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
-                doReturn(new NoOpScheduledFuture()).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+                stubSchedule(taskScheduler, doReturn(new NoOpScheduledFuture()));
 
                 Room startRoom = new Room("start", "Trail", "A dusty trail.", new EnumMap<>(Direction.class), List.of(), List.of());
                 Room nextRoom = new Room("grove", "Whispering Grove", "Trees lean close here.", new EnumMap<>(Direction.class), List.of(), List.of());
@@ -564,7 +565,7 @@ class MoveServiceTest {
         GameSessionManager sessionManager = new GameSessionManager();
         PlayerDeathService playerDeathService = mock(PlayerDeathService.class);
 
-        doReturn(new NoOpScheduledFuture()).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+        stubSchedule(taskScheduler, doReturn(new NoOpScheduledFuture()));
 
         Room startRoom = new Room("start", "Dark Passage", "desc", exits(Direction.NORTH, "grove"), List.of(), List.of());
         startRoom.setDark(true);
@@ -618,7 +619,7 @@ class MoveServiceTest {
         assertThat(result.getResponses().get(0).type()).isEqualTo(GameResponse.Type.ROOM_REFRESH);
         assertThat(result.getResponses().get(0).room()).isNotNull();
         assertThat(result.getResponses().get(0).room().items())
-                .extracting(GameResponse.RoomItemView::name)
+                .extracting(item -> item.name())
                 .containsExactly("Hero's corpse");
         assertThat(result.getResponses().get(0).message())
                 .contains("slam into a wall")
@@ -650,7 +651,7 @@ class MoveServiceTest {
                 when(ambientEventService.getRandomAmbientEvent(anyString())).thenReturn(Optional.empty());
                 when(ambientEventService.getRandomCompanionDialogue(any(), anyString())).thenReturn(Optional.empty());
                 when(movementCostService.movementCostForMove(any(), any(), any())).thenReturn(2);
-                doReturn(new NoOpScheduledFuture()).when(taskScheduler).schedule(any(Runnable.class), any(Instant.class));
+                stubSchedule(taskScheduler, doReturn(new NoOpScheduledFuture()));
 
                 Room gate = new Room("gate", "East Gate", "desc", exits(Direction.EAST, "road"), List.of(), List.of());
                 gate.setInsideCity(true);

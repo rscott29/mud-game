@@ -78,7 +78,7 @@ class CombatEncounterResolver {
 
         return combatState.sessionsTargeting(encounter.getTarget()).stream()
                 .map(sessionManager::get)
-                .flatMap(Optional::stream)
+                .flatMap(optional -> optional.stream())
                 .filter(session -> session.getPlayer().isAlive())
                 .filter(session -> resolveEncounter(session.getSessionId(), session) == encounter)
                 .toList();
@@ -90,7 +90,7 @@ class CombatEncounterResolver {
 
     private GameSession selectNpcTarget(CombatEncounter encounter, List<GameSession> participants) {
         String targetSessionId = encounter.selectTargetSessionId(
-                participants.stream().map(GameSession::getSessionId).toList()
+                participants.stream().map(session -> session.getSessionId()).toList()
         );
 
         return participants.stream()

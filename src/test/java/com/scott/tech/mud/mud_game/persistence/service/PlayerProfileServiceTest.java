@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -27,8 +27,6 @@ class PlayerProfileServiceTest {
     void setUp() {
         profileRepository = mock(PlayerProfileRepository.class);
         playerProfileService = new PlayerProfileService(profileRepository, new ObjectMapper());
-        when(profileRepository.save(any(PlayerProfileEntity.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     @Test
@@ -43,6 +41,8 @@ class PlayerProfileServiceTest {
         player.getQuestState().advanceDialogueStage("quest_purpose");
         player.getQuestState().restoreCompletedQuest("quest_loyalty");
 
+        player.getQuestState().restoreDailyCompletionDays(Map.of("quest_patrol", 20501L));
+        player.setReputation(25);
         playerProfileService.saveProfile(player);
 
         assertThat(profile.getActiveQuests())
@@ -52,6 +52,8 @@ class PlayerProfileServiceTest {
         Player restored = new Player("player-2", "Alice", "town_square");
         playerProfileService.restorePlayerStats("alice", restored);
 
+        assertThat(restored.getReputation()).isEqualTo(25);
+        assertThat(restored.getQuestState().getDailyCompletionDays()).containsEntry("quest_patrol", 20501L);
         assertThat(restored.getQuestState().isQuestActive("quest_purpose")).isTrue();
         assertThat(restored.getQuestState().getActiveQuest("quest_purpose").getCurrentObjectiveId())
                 .isEqualTo("objective_find_crossing");
@@ -87,6 +89,7 @@ class PlayerProfileServiceTest {
                 100,
                 140,
                 35,
+                125,
                 List.of("item_lantern"),
                 null,
                 null,
@@ -98,6 +101,7 @@ class PlayerProfileServiceTest {
                         1,
                         0)),
                 List.of("quest_road_report"),
+                Map.of("quest_patrol", 20502L),
                 List.of(),
                 List.of()
         );
@@ -107,6 +111,13 @@ class PlayerProfileServiceTest {
         assertThat(profile.getActiveQuests())
                 .contains("quest_watchfire")
                 .contains("objective_return_lantern");
+        Player restored = new Player("player-2", "Alice", "town_square");
+        playerProfileService.restorePlayerStats("alice", restored);
+        assertThat(restored.getReputation()).isEqualTo(125);
+        assertThat(restored.getQuestState().getDailyCompletionDays()).containsEntry("quest_patrol", 20502L);
+        restored.getQuestState().resetQuest("quest_patrol");
+        playerProfileService.updateQuestState("Alice", restored.getQuestState());
+        assertThat(profile.getDailyQuestDays()).isNull();
         assertThat(profile.getCompletedQuests()).isEqualTo("quest_road_report");
     }
 }

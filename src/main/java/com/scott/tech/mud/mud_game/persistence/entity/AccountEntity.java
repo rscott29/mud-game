@@ -4,8 +4,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.springframework.lang.NonNull;
 
 import java.time.Instant;
+import java.util.Objects;
 
 /**
  * JPA entity for a player account.
@@ -45,6 +47,11 @@ public class AccountEntity {
         this.passwordHash = passwordHash;
         this.createdAt    = createdAt;
         this.failedAttempts = 0;
+    }
+
+    /** Account and profile repositories share the same lowercase username key. */
+    public static @NonNull String usernameKey(String username) {
+        return Objects.requireNonNull(username.toLowerCase());
     }
 
     public String  getUsername()     { return username; }

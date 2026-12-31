@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.time.Instant;
 import java.util.Optional;
 
+import static com.scott.tech.mud.mud_game.support.MockSupport.mockArg;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -43,7 +44,7 @@ class AccountStoreTest {
         accountStore.createAccount("Alice", "secret");
 
         ArgumentCaptor<AccountEntity> captor = ArgumentCaptor.forClass(AccountEntity.class);
-        verify(accountRepository).save(captor.capture());
+        verify(accountRepository).save(mockArg(captor.capture()));
         AccountEntity saved = captor.getValue();
 
         assertThat(saved.getUsername()).isEqualTo("alice");

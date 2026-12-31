@@ -83,16 +83,19 @@ public class PersistedCorpseService {
             return;
         }
 
-        persistedCorpseRepository.findById(corpse.getId()).ifPresent(entity -> {
-            if (!corpse.hasContents()) {
-                room.removeItem(corpse);
-                persistedCorpseRepository.delete(entity);
-                return;
-            }
+        PersistedCorpseEntity entity = persistedCorpseRepository.findById(Objects.requireNonNull(corpse.getId()))
+                .orElse(null);
+        if (entity == null) {
+            return;
+        }
+        if (!corpse.hasContents()) {
+            room.removeItem(corpse);
+            persistedCorpseRepository.delete(entity);
+            return;
+        }
 
-            entity.setItemIds(serializeItemIds(corpse.getContainedItems()));
-            persistedCorpseRepository.save(entity);
-        });
+        entity.setItemIds(serializeItemIds(corpse.getContainedItems()));
+        persistedCorpseRepository.save(entity);
     }
 
     @Scheduled(fixedRate = 60_000, initialDelay = 60_000)
@@ -170,7 +173,7 @@ public class PersistedCorpseService {
         }
 
         return Arrays.stream(serializedItemIds.split(","))
-                .map(String::trim)
+                .map(value -> value.trim())
                 .filter(id -> !id.isEmpty())
                 .map(worldService::getItemById)
                 .filter(Objects::nonNull)
@@ -183,7 +186,7 @@ public class PersistedCorpseService {
         }
 
         return items.stream()
-                .map(Item::getId)
+                .map(item -> item.getId())
                 .filter(Objects::nonNull)
                 .filter(id -> !id.isBlank())
                 .reduce((left, right) -> left + "," + right)

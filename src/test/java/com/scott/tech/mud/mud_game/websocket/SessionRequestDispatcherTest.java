@@ -52,7 +52,7 @@ class SessionRequestDispatcherTest {
 
         assertThat(result.isShouldDisconnect()).isTrue();
         assertThat(result.getResponses()).singleElement()
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .isEqualTo(GameResponse.Type.NARRATIVE);
         verify(reconnectTokenStore).revokeForUser("axi");
         verifyNoInteractions(gameEngine, aiIntentResolver, loginHandler);
@@ -82,7 +82,7 @@ class SessionRequestDispatcherTest {
         assertThat(gameSession.getState()).isEqualTo(SessionState.PLAYING);
         assertThat(result.isShouldDisconnect()).isFalse();
         assertThat(result.getResponses()).singleElement()
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .isEqualTo(GameResponse.Type.NARRATIVE);
         verifyNoInteractions(gameEngine, aiIntentResolver, loginHandler, reconnectTokenStore);
     }
@@ -111,7 +111,7 @@ class SessionRequestDispatcherTest {
         assertThat(gameSession.getState()).isEqualTo(SessionState.LOGOUT_CONFIRM);
         assertThat(result.isShouldDisconnect()).isFalse();
         assertThat(result.getResponses()).singleElement()
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .isEqualTo(GameResponse.Type.AUTH_PROMPT);
         verifyNoInteractions(gameEngine, aiIntentResolver, loginHandler, reconnectTokenStore);
     }

@@ -105,6 +105,7 @@ class PlayerPersistenceSchedulerTest {
                 100,
                 150,
                 25,
+                0,
                 List.of("iron_sword"),
                 "iron_sword",
                 "main_weapon=iron_sword",
@@ -112,6 +113,7 @@ class PlayerPersistenceSchedulerTest {
                 Instant.now(),
                 List.of(),
                 List.of(),
+                null,
                 List.of(),
                 List.of()
         );

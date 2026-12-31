@@ -1,5 +1,6 @@
 package com.scott.tech.mud.mud_game.quest;
 
+import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Player;
@@ -105,21 +106,25 @@ public class QuestService {
         return questRegistry.all();
     }
 
-    public List<Quest> getQuestsForNpc(String npcId) {
-        return questRegistry.forNpc(npcId);
+    public List<Quest> getQuestsForGiver(String giverId) {
+        return questRegistry.forGiver(giverId);
     }
 
-    /**
-     * Returns quests available to a player from a specific NPC.
-     * Filters out quests already active or completed, and checks prerequisites.
-     */
     public List<Quest> getAvailableQuestsForNpc(Player player, String npcId) {
-        PlayerQuestState state = player.getQuestState();
-        return getQuestsForNpc(npcId).stream()
-                .filter(q -> !state.isQuestActive(q.id()))
-                .filter(q -> !state.isQuestCompleted(q.id()))
-                .filter(q -> meetsPrerequisites(player, q))
+        return getQuestsForGiver(npcId).stream()
+                .filter(q -> availability(player, q) == Availability.AVAILABLE)
                 .toList();
+    }
+
+    public enum Availability { AVAILABLE, ACTIVE, COMPLETED, LOCKED }
+
+    public Availability availability(Player player, Quest quest) {
+        PlayerQuestState state = player.getQuestState();
+        if (state.isQuestActive(quest.id())) return Availability.ACTIVE;
+        if (quest.daily() ? state.completedToday(quest.id()) : state.isQuestCompleted(quest.id())) {
+            return Availability.COMPLETED;
+        }
+        return meetsPrerequisites(player, quest) ? Availability.AVAILABLE : Availability.LOCKED;
     }
 
     // ---------------------------------------------------------------- prerequisites
@@ -147,22 +152,21 @@ public class QuestService {
 
         PlayerQuestState state = player.getQuestState();
 
-        if (state.isQuestActive(questId)) {
-            return QuestStartResult.failure("You are already on this quest.");
+        synchronized (state) {
+            switch (availability(player, quest)) {
+                case ACTIVE -> { return QuestStartResult.failure("You are already on this quest."); }
+                case COMPLETED -> {
+                    return QuestStartResult.failure(quest.daily()
+                            ? Messages.get("quest.daily.completed")
+                            : "You have already completed this quest.");
+                }
+                case LOCKED -> { return QuestStartResult.failure(getPrerequisiteMessage(player, quest)); }
+                case AVAILABLE -> {
+                    QuestObjective first = quest.getFirstObjective();
+                    state.startQuest(questId, first != null ? first.id() : null);
+                }
+            }
         }
-
-        if (state.isQuestCompleted(questId)) {
-            return QuestStartResult.failure("You have already completed this quest.");
-        }
-
-        if (!meetsPrerequisites(player, quest)) {
-            String msg = getPrerequisiteMessage(player, quest);
-            return QuestStartResult.failure(msg != null ? msg : "You don't meet the requirements.");
-        }
-
-        QuestObjective firstObj = quest.getFirstObjective();
-        String firstObjId = firstObj != null ? firstObj.id() : null;
-        state.startQuest(questId, firstObjId);
 
         log.info("Player '{}' started quest '{}'", player.getName(), questId);
 

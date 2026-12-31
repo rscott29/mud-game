@@ -28,7 +28,6 @@ import org.junit.jupiter.api.Test;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,7 +58,7 @@ class ResetQuestCommandTest {
         CommandResult result = command.execute(session);
 
         assertThat(result.getResponses()).singleElement()
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .isEqualTo(GameResponse.Type.ERROR);
     }
 
@@ -82,7 +81,7 @@ class ResetQuestCommandTest {
         CommandResult result = command.execute(session);
 
         assertThat(result.getResponses()).singleElement()
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .isEqualTo(GameResponse.Type.ERROR);
     }
 
@@ -109,7 +108,7 @@ class ResetQuestCommandTest {
         CommandResult result = command.execute(adminSession);
 
         assertThat(result.getResponses()).singleElement()
-                .extracting(GameResponse::type)
+                .extracting(response -> response.type())
                 .isEqualTo(GameResponse.Type.ERROR);
         verify(questService, never()).getQuest(any());
     }
@@ -180,7 +179,7 @@ class ResetQuestCommandTest {
         verify(discoveredExitService).removeExit("Axi", "vault", Direction.EAST);
         verify(worldService).updateNpcDescription("npc_guard", "original guard text");
         verify(inventoryService).saveInventory(eq("Axi"), any());
-        verify(playerProfileService).updateCompletedQuests(eq("Axi"), eq(Set.of()));
+        verify(playerProfileService).updateQuestState("Axi", session.getPlayer().getQuestState());
         verify(stateCache).cache(session);
     }
 
@@ -243,7 +242,7 @@ class ResetQuestCommandTest {
         assertThat(result.getResponses().getFirst().message())
                 .contains("Cascade reset: Grandchild Quest, Child Quest, Root Quest");
 
-        verify(playerProfileService).updateCompletedQuests(eq("Axi"), eq(Set.of()));
+        verify(playerProfileService).updateQuestState("Axi", targetSession.getPlayer().getQuestState());
         verify(stateCache).cache(targetSession);
         verifyNoInteractions(inventoryService, discoveredExitService);
     }

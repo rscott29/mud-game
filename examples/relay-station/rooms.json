@@ -1,0 +1,22 @@
+{
+  "startRoomId": "dock",
+  "rooms": [
+    {
+      "id": "dock",
+      "name": "Dock Seven",
+      "description": "A departures board flickers beside the pressure doors. Check <code>board</code> for work.",
+      "exits": { "EAST": "bay" },
+      "recallBindable": true,
+      "defaultRecallPoint": true,
+      "itemIds": ["dispatch"],
+      "npcIds": ["chief"],
+      "shop": { "merchantNpcId": "chief", "listings": [{ "itemId": "cell", "price": 10 }] }
+    },
+    {
+      "id": "bay",
+      "name": "Cargo Bay",
+      "description": "Cranes hang motionless above the freight tracks.",
+      "exits": { "WEST": "dock" }
+    }
+  ]
+}

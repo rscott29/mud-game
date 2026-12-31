@@ -42,6 +42,7 @@ public class WorldService {
     private Map<String, Room> rooms = Map.of();
     private Map<String, Item> itemRegistry = Map.of();
     private Map<String, List<NpcGiveInteraction>> npcGiveInteractions = Map.of();
+    private WorldActivities activities = WorldActivities.EMPTY;
     private String startRoomId;
     private String defaultRecallRoomId;
 
@@ -64,6 +65,7 @@ public class WorldService {
     public void loadWorld() {
         try {
             WorldLoadResult loaded = worldLoader.load();
+            this.activities          = loaded.activities();
             this.rooms               = loaded.rooms();
             this.itemRegistry        = loaded.itemRegistry();
             this.npcGiveInteractions = loaded.npcGiveInteractions();
@@ -100,6 +102,10 @@ public class WorldService {
         return Optional.ofNullable(rooms.get(id));
     }
 
+    public WorldActivities getActivities() {
+        return activities;
+    }
+
     public String getStartRoomId() {
         return startRoomId;
     }
@@ -133,7 +139,7 @@ public class WorldService {
 
     public Optional<String> findNpcRoomIdByLookup(String input) {
         return npcRegistry.findByLookup(input)
-                .map(Npc::getId)
+                .map(npc -> npc.getId())
                 .map(positionTracker::getRoomId);
     }
 
@@ -156,6 +162,15 @@ public class WorldService {
     // ---------------------------------------------------------------------- npc lifecycle
 
     public synchronized Optional<Npc> spawnNpcInstance(String templateNpcId, String roomId) {
+        return spawn(templateNpcId, roomId, false);
+    }
+
+    /** Event actors have no lifetime beyond this server process. */
+    public synchronized Optional<Npc> spawnTemporaryNpc(String templateNpcId, String roomId) {
+        return spawn(templateNpcId, roomId, true);
+    }
+
+    private Optional<Npc> spawn(String templateNpcId, String roomId, boolean temporary) {
         Npc template = npcRegistry.get(templateNpcId);
         Room room = rooms.get(roomId);
         if (template == null || room == null) {
@@ -165,7 +180,11 @@ public class WorldService {
         String instanceId = templateNpcId + Npc.INSTANCE_ID_DELIMITER + UUID.randomUUID();
         Npc instance = template.withId(instanceId);
         npcRegistry.put(instance);
-        positionTracker.place(instanceId, roomId);
+        if (temporary) {
+            positionTracker.placeTemporary(instanceId, roomId);
+        } else {
+            positionTracker.place(instanceId, roomId);
+        }
         room.addNpc(instance);
         return Optional.of(instance);
     }

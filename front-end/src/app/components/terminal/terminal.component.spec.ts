@@ -110,6 +110,36 @@ class MockCommandCatalogService {
       dispatchMode: COMMAND_DISPATCH_MODES.DIRECT,
     },
     {
+      canonicalName: 'attack',
+      aliases: ['attack'],
+      category: COMMAND_HELP_CATEGORIES.INTERACTION,
+      usage: 'attack <target>',
+      description: 'Attack a target',
+      godOnly: false,
+      showInHelp: true,
+      dispatchMode: COMMAND_DISPATCH_MODES.DIRECT,
+    },
+    {
+      canonicalName: 'event',
+      aliases: ['event', 'events'],
+      category: COMMAND_HELP_CATEGORIES.INTERACTION,
+      usage: 'event [join|leave|status]',
+      description: 'Join a defense',
+      godOnly: false,
+      showInHelp: true,
+      dispatchMode: COMMAND_DISPATCH_MODES.DIRECT,
+    },
+    {
+      canonicalName: 'board',
+      aliases: ['board', 'noticeboard'],
+      category: COMMAND_HELP_CATEGORIES.INTERACTION,
+      usage: 'board [read|accept number]',
+      description: 'Check the Town Hall notice board',
+      godOnly: false,
+      showInHelp: true,
+      dispatchMode: COMMAND_DISPATCH_MODES.DIRECT,
+    },
+    {
       canonicalName: 'shop',
       aliases: ['shop', 'browse', 'wares', 'trade'],
       category: COMMAND_HELP_CATEGORIES.INTERACTION,
@@ -939,6 +969,101 @@ describe('TerminalComponent', () => {
     expect(component.view.messages()[1].cssClass).toBe(TERMINAL_MESSAGE_CLASSES.ROOM_UPDATE);
     expect(component.view.messages()[1].html).toContain('You arrive.');
     expect(component.view.messages()[1].html).toContain('Quentor arrives from the east.');
+  });
+
+  it('tracks a daily job alongside the local map and restores the board hint on completion', () => {
+    const fixture = TestBed.createComponent(TerminalComponent);
+    socket.playerStats.set({
+      health: 10, maxHealth: 10, mana: 5, maxMana: 5, movement: 8, maxMovement: 8,
+      level: 1, maxLevel: 70, xpProgress: 0, xpForNextLevel: 100, totalXp: 0,
+      isGod: false, characterClass: 'warrior',
+    });
+    socket.questLog.set({ quests: [] });
+    fixture.detectChanges();
+    const panels = fixture.nativeElement.querySelector('.hud-panels');
+    expect(panels.textContent).toContain('look for posted jobs');
+
+    const job = {
+      id: 'quest_daily_loft', name: 'A Bed for the Night', progress: 0, recommendedLevel: 1,
+      currentObjective: 'Go up to the Tavern Loft at the Rusty Flagon Inn',
+    };
+    socket.questLog.set({ quests: [job] });
+    socket.mapSnapshot.set({
+      currentRoomId: 'tavern',
+      rooms: [
+        { id: 'town_square', name: 'Town Square', x: 0, y: 0, kind: 'recall' },
+        { id: 'town_hall', name: 'Town Hall', x: 0, y: -1, kind: 'normal' },
+        { id: 'tavern', name: 'The Rusty Flagon Inn', x: -1, y: 0, kind: 'normal', hasUp: true },
+      ],
+      exits: [
+        { fromId: 'town_hall', toId: 'town_square', dir: 'SOUTH' },
+        { fromId: 'town_square', toId: 'tavern', dir: 'WEST' },
+        { fromId: 'tavern', toId: 'town_square', dir: 'EAST' },
+        { fromId: 'tavern', toId: 'tavern_loft', dir: 'UP' },
+      ],
+    });
+    fixture.detectChanges();
+    expect(panels.textContent).toContain(job.name);
+    expect(panels.textContent).toContain(job.currentObjective);
+    expect(panels.querySelector('.mini-map__node--current').textContent).toContain('↑');
+    expect(panels.querySelectorAll('.mini-map__edge')).toHaveLength(2);
+
+    socket.questLog.set({ quests: [{ ...job, currentObjective: 'Report to Mira' }] });
+    fixture.detectChanges();
+    expect(panels.textContent).toContain('Report to Mira');
+    expect(panels.textContent).not.toContain(job.currentObjective);
+
+    socket.questLog.set({ quests: [] });
+    fixture.detectChanges();
+    expect(panels.textContent).not.toContain(job.name);
+    expect(panels.textContent).toContain('look for posted jobs');
+  });
+
+  it('links a world-defined enemy without allowing extra arguments or admin actions', () => {
+    const fixture = TestBed.createComponent(TerminalComponent);
+    socket.messages$.next({
+      type: GAME_MESSAGE_TYPES.NARRATIVE,
+      message: "<div class='world-event'>World event · Overload<br><code>event join</code>"
+        + '<code>attack drone</code><code>attack drone extra</code><code>attack drone;quit</code>'
+        + '<code>event</code><code>event start</code><code>event join extra</code><code>drop all</code></div>',
+    });
+    fixture.detectChanges();
+
+    const links: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('.world-event a');
+    expect(Array.from(links, link => link.textContent)).toEqual(['event join', 'attack drone', 'event']);
+    links.forEach(link => link.click());
+    expect(socket.sent.map(message => JSON.parse(message))).toEqual([
+      { command: 'event', args: ['join'] },
+      { command: 'attack', args: ['drone'] },
+      { command: 'event' },
+    ]);
+  });
+
+  it('sends only exact notice board actions from the room and quest notices', () => {
+    const fixture = TestBed.createComponent(TerminalComponent);
+    socket.messages$.next({
+      type: GAME_MESSAGE_TYPES.ROOM_UPDATE,
+      room: {
+        id: 'town_hall', name: 'Town Hall', description: 'Try <code>board</code>.',
+        exits: [], items: [], npcs: [], players: [],
+      },
+      message: 'You arrive.',
+    });
+    socket.messages$.next({
+      type: GAME_MESSAGE_TYPES.NARRATIVE,
+      message: "<div class='quest-meta'><code>board read 2</code><code>board accept 2</code>"
+        + '<code>board accept 2 extra</code><code>drop rope</code></div>',
+    });
+    fixture.detectChanges();
+
+    const links: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('.quest-board-command');
+    expect(Array.from(links, link => link.textContent)).toEqual(['board', 'board read 2', 'board accept 2']);
+    links.forEach(link => link.click());
+    expect(socket.sent.map(message => JSON.parse(message))).toEqual([
+      { command: 'board' },
+      { command: 'board', args: ['read', '2'] },
+      { command: 'board', args: ['accept', '2'] },
+    ]);
   });
 
   it('shows the shop panel only after a shop refresh and sends buy commands from shop buttons', () => {

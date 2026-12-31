@@ -121,9 +121,7 @@ public class PickupCommand implements GameCommand {
                 .toList();
 
         // Build inventory item IDs to exclude from room view
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         String playerName = session.getPlayer().getName();
         String message = buildPickupMessage(
@@ -317,7 +315,7 @@ public class PickupCommand implements GameCommand {
             }
 
             boolean alreadyInRoom = room.getNpcs().stream()
-                    .map(Npc::getId)
+                    .map(npc -> npc.getId())
                     .map(Npc::templateIdFor)
                     .anyMatch(npcId::equals);
             if (alreadyInRoom) {
@@ -364,7 +362,7 @@ public class PickupCommand implements GameCommand {
             messages.add(NpcTextRenderer.renderForPlayer(template, npc, session.getPlayer().getName()));
         }
 
-        if (!orderedSceneResponses.isEmpty()) {
+        if (room != null && !orderedSceneResponses.isEmpty()) {
             roomFlavorScheduler.scheduleCinematicSequence(
                     room.getId(),
                     session.getSessionId(),
@@ -408,9 +406,7 @@ public class PickupCommand implements GameCommand {
                 .map(i -> GameResponse.ItemView.from(i, session.getPlayer()))
                 .toList();
 
-        Set<String> inventoryItemIds = session.getPlayer().getInventory().stream()
-                .map(Item::getId)
-                .collect(Collectors.toSet());
+        Set<String> inventoryItemIds = session.getPlayer().inventoryItemIds();
 
         return GameResponse.roomUpdate(
                 room,
@@ -435,7 +431,7 @@ public class PickupCommand implements GameCommand {
     /** Returns a comma-separated list of item names available in the room. */
     private String describeAvailableItems(List<Item> items) {
         return items.stream()
-                .map(Item::getName)
+                .map(item -> item.getName())
                 .limit(5)  // Cap at 5 items to avoid verbose output
                 .reduce((a, b) -> a + ", " + b)
                 .orElse("");

@@ -2,9 +2,9 @@ package com.scott.tech.mud.mud_game.command.hint;
 
 import com.scott.tech.mud.mud_game.command.core.CommandResult;
 import com.scott.tech.mud.mud_game.command.core.GameCommand;
+import com.scott.tech.mud.mud_game.command.quest.BoardCommand;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Direction;
 import com.scott.tech.mud.mud_game.model.Npc;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.model.Room;
@@ -42,15 +42,19 @@ public class HintCommand implements GameCommand {
                 : room.getNpcs().stream()
                         .filter(npc -> !questService.getAvailableQuestsForNpc(player, npc.getId()).isEmpty())
                         .toList();
-        if (givers.isEmpty()) {
-            responses.add(GameResponse.narrative(Messages.get("command.hint.no_quest_givers")));
-        } else {
-            String giverList = givers.stream().map(Npc::getName).collect(Collectors.joining(", "));
+        boolean hasBoard = BoardCommand.isPresent(room, questService);
+        if (hasBoard) {
+            responses.add(GameResponse.narrative(Messages.get("command.hint.board")));
+        }
+        if (!givers.isEmpty()) {
+            String giverList = givers.stream().map(npc -> npc.getName()).collect(Collectors.joining(", "));
             String firstName = firstTalkKeyword(givers.get(0));
             responses.add(GameResponse.narrative(Messages.fmt(
                     "command.hint.quest_givers",
                     "givers", giverList,
                     "firstName", firstName)));
+        } else if (!hasBoard) {
+            responses.add(GameResponse.narrative(Messages.get("command.hint.no_quest_givers")));
         }
 
         // 2. Active quest objectives.
@@ -71,8 +75,8 @@ public class HintCommand implements GameCommand {
             responses.add(GameResponse.narrative(Messages.get("command.hint.no_exits")));
         } else {
             String exits = room.getExits().keySet().stream()
-                    .map(Direction::name)
-                    .map(String::toLowerCase)
+                    .map(direction -> direction.name())
+                    .map(value -> value.toLowerCase())
                     .collect(Collectors.joining(", "));
             responses.add(GameResponse.narrative(Messages.fmt(
                     "command.hint.exits",

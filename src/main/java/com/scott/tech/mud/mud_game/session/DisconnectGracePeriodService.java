@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 
@@ -50,7 +51,7 @@ public class DisconnectGracePeriodService {
             pendingDisconnects.remove(key);
             log.debug("Grace period expired for {}, broadcasting disconnect", username);
             broadcastTask.run();
-        }, Instant.now().plus(GRACE_PERIOD));
+        }, Objects.requireNonNull(Instant.now().plus(GRACE_PERIOD)));
 
         pendingDisconnects.put(key, future);
         log.debug("Scheduled disconnect broadcast for {} in {}", username, GRACE_PERIOD);

@@ -24,7 +24,7 @@ class SocialActionTest {
         assertThat(wave.selfTargetSelf()).isEqualTo("You wave at yourself.");
         assertThat(wave.selfTargetRoom()).isEqualTo("{actor} waves at {actorReflexive}.");
         assertThat(SocialAction.ordered())
-                .extracting(SocialAction::name)
+                .extracting(action -> action.name())
                 .contains("wave", "dance", "salute");
     }
 

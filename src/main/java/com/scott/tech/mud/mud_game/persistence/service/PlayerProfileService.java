@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.persistence.cache.PlayerStateCache.CachedActiveQuest;
 import com.scott.tech.mud.mud_game.persistence.cache.PlayerStateCache.CachedPlayerState;
+import com.scott.tech.mud.mud_game.persistence.entity.AccountEntity;
 import com.scott.tech.mud.mud_game.persistence.entity.PlayerProfileEntity;
 import com.scott.tech.mud.mud_game.persistence.repository.PlayerProfileRepository;
 import com.scott.tech.mud.mud_game.quest.PlayerQuestState;
@@ -18,6 +19,7 @@ import java.io.IOException;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -54,9 +56,9 @@ public class PlayerProfileService {
      */
     @Transactional(readOnly = true)
     public Optional<String> getSavedRoomId(String username) {
-        String key = username.toLowerCase();
+        String key = AccountEntity.usernameKey(username);
         Optional<String> roomId = profileRepository.findById(key)
-                .map(PlayerProfileEntity::getCurrentRoomId);
+                .map(profile -> profile.getCurrentRoomId());
         log.debug("getSavedRoomId('{}') -> {}", key, roomId.orElse("(no profile)"));
         return roomId;
     }
@@ -67,7 +69,7 @@ public class PlayerProfileService {
      */
     @Transactional(readOnly = true)
     public void restorePlayerStats(String username, Player player) {
-        profileRepository.findById(username.toLowerCase()).ifPresent(p -> {
+        profileRepository.findById(AccountEntity.usernameKey(username)).ifPresent(p -> {
             player.setLevel(p.getLevel());
             player.setTitle(p.getTitle());
             player.setRace(p.getRace());
@@ -90,10 +92,19 @@ public class PlayerProfileService {
             }
             player.setExperience(p.getExperience());
             player.setGold(p.getGold());
+            player.setReputation(p.getReputation());
             if (p.getRecallRoomId() != null && !p.getRecallRoomId().isBlank()) {
                 player.setRecallRoomId(p.getRecallRoomId());
             }
             restoreActiveQuests(player, p.getActiveQuests(), username);
+            if (p.getDailyQuestDays() != null) {
+                try {
+                    player.getQuestState().restoreDailyCompletionDays(
+                            objectMapper.readValue(p.getDailyQuestDays(), new TypeReference<Map<String, Long>>() {}));
+                } catch (JsonProcessingException e) {
+                    log.warn("Failed to restore daily quest days for '{}': {}", username, e.getMessage());
+                }
+            }
             // Restore completed quests
             if (p.getCompletedQuests() != null && !p.getCompletedQuests().isBlank()) {
                 for (String questId : p.getCompletedQuests().split(",")) {
@@ -108,7 +119,7 @@ public class PlayerProfileService {
      */
     @Transactional(readOnly = true)
     public boolean isNewPlayer(String username) {
-        return !profileRepository.existsById(username.toLowerCase());
+        return !profileRepository.existsById(AccountEntity.usernameKey(username));
     }
 
     /**
@@ -118,7 +129,7 @@ public class PlayerProfileService {
                                      String characterClass, String pronounsSubject, 
                                      String pronounsObject, String pronounsPossessive, 
                                      String description) {
-        String key = username.toLowerCase();
+        String key = AccountEntity.usernameKey(username);
         PlayerProfileEntity profile = profileRepository.findById(key)
                 .orElseGet(() -> new PlayerProfileEntity(key, currentRoomId));
         profile.setRace(race);
@@ -138,7 +149,7 @@ public class PlayerProfileService {
      * current timestamp.  Safe to call on every disconnect.
      */
     public void saveProfile(String username, String currentRoomId, int level, String title) {
-        String key = username.toLowerCase();
+        String key = AccountEntity.usernameKey(username);
         PlayerProfileEntity profile = profileRepository.findById(key)
                 .orElseGet(() -> new PlayerProfileEntity(key, currentRoomId));
         profile.setCurrentRoomId(currentRoomId);
@@ -153,7 +164,7 @@ public class PlayerProfileService {
         if (player == null || player.getName() == null) {
             return;
         }
-        String key = player.getName().toLowerCase();
+        String key = AccountEntity.usernameKey(player.getName());
         PlayerProfileEntity profile = profileRepository.findById(key)
                 .orElseGet(() -> new PlayerProfileEntity(key, player.getCurrentRoomId()));
         profile.setCurrentRoomId(player.getCurrentRoomId());
@@ -177,10 +188,8 @@ public class PlayerProfileService {
         profile.setRecallRoomId(player.getRecallRoomId());
         profile.setExperience(player.getExperience());
         profile.setGold(player.getGold());
-        profile.setActiveQuests(serializeActiveQuests(player.getQuestState().getActiveQuests(), key));
-        // Save completed quests as comma-separated string
-        var completedQuests = player.getQuestState().getCompletedQuests();
-        profile.setCompletedQuests(completedQuests.isEmpty() ? null : String.join(",", completedQuests));
+        profile.setReputation(player.getReputation());
+        writeQuestState(profile, player.getQuestState());
         profile.setLastSeenAt(Instant.now());
         profileRepository.save(profile);
         log.debug("Saved full profile for '{}': room='{}' hp={}/{} mp={}/{} mv={}/{} xp={} gold={}",
@@ -195,7 +204,7 @@ public class PlayerProfileService {
 
     /** Backwards-compatible overload that preserves existing level/title. */
     public void saveProfile(String username, String currentRoomId) {
-        String key = username.toLowerCase();
+        String key = AccountEntity.usernameKey(username);
         PlayerProfileEntity profile = profileRepository.findById(key)
                 .orElseGet(() -> new PlayerProfileEntity(key, currentRoomId));
         profile.setCurrentRoomId(currentRoomId);
@@ -211,7 +220,7 @@ public class PlayerProfileService {
         if (state == null || state.name() == null) {
             return;
         }
-        String key = state.name().toLowerCase();
+        String key = AccountEntity.usernameKey(state.name());
         PlayerProfileEntity profile = profileRepository.findById(key)
                 .orElseGet(() -> new PlayerProfileEntity(key, state.currentRoomId()));
         profile.setCurrentRoomId(state.currentRoomId());
@@ -234,28 +243,36 @@ public class PlayerProfileService {
         profile.setEquippedItems(state.equippedItems());
         profile.setRecallRoomId(state.recallRoomId());
         profile.setExperience(state.experience());
+        profile.setReputation(state.reputation());
         profile.setGold(state.gold() == null ? 0 : state.gold());
         profile.setActiveQuests(serializeCachedActiveQuests(state.activeQuests(), key));
-        // Save completed quests as comma-separated string
-        var completedQuests = state.completedQuests();
-        profile.setCompletedQuests(completedQuests == null || completedQuests.isEmpty() ? null : String.join(",", completedQuests));
+        writeCompletions(profile, state.completedQuests(), state.dailyCompletionDays());
         profile.setLastSeenAt(state.cachedAt());
         profileRepository.save(profile);
         log.debug("Saved profile from cache for '{}': room='{}'", key, state.currentRoomId());
     }
 
-    /**
-     * Updates the completed quests field in the database for a player.
-     * Call this after resetting a quest to persist the change.
-     */
-    public void updateCompletedQuests(String username, java.util.Set<String> completedQuests) {
-        String key = username.toLowerCase();
-        profileRepository.findById(key).ifPresent(profile -> {
-            profile.setCompletedQuests(completedQuests.isEmpty() ? null : String.join(",", completedQuests));
+    /** Persist quest resets, including in-progress objectives and daily eligibility. */
+    public void updateQuestState(String username, PlayerQuestState state) {
+        profileRepository.findById(AccountEntity.usernameKey(username)).ifPresent(profile -> {
+            writeQuestState(profile, state);
             profile.setLastSeenAt(Instant.now());
             profileRepository.save(profile);
-            log.debug("Updated completed quests for '{}': {}", key, completedQuests);
         });
+    }
+
+    private void writeQuestState(PlayerProfileEntity profile, PlayerQuestState state) {
+        profile.setActiveQuests(serializeActiveQuests(state.getActiveQuests(), profile.getUsername()));
+        writeCompletions(profile, state.getCompletedQuests(), state.getDailyCompletionDays());
+    }
+
+    private void writeCompletions(PlayerProfileEntity profile, Collection<String> completed, Map<String, Long> days) {
+        profile.setCompletedQuests(completed == null || completed.isEmpty() ? null : String.join(",", completed));
+        try {
+            profile.setDailyQuestDays(days == null || days.isEmpty() ? null : objectMapper.writeValueAsString(days));
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Failed to serialize daily quest days for " + profile.getUsername(), e);
+        }
     }
 
     private void restoreActiveQuests(Player player, String serializedActiveQuests, String username) {

@@ -67,8 +67,8 @@ public class AttackValidator {
 
         if (found.isEmpty()) {
             String available = room.getNpcs().stream()
-                    .filter(Npc::isCombatTarget)
-                    .map(Npc::getName)
+                    .filter(npc -> npc.isCombatTarget())
+                    .map(npc -> npc.getName())
                     .collect(Collectors.joining(", "));
 
             String errorMsg = Messages.fmt("combat.target_not_found", "target", target);

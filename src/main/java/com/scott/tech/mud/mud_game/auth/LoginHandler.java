@@ -8,7 +8,6 @@ import com.scott.tech.mud.mud_game.config.ExperienceTableService;
 import com.scott.tech.mud.mud_game.config.GlobalSettingsRegistry;
 import com.scott.tech.mud.mud_game.config.Messages;
 import com.scott.tech.mud.mud_game.dto.GameResponse;
-import com.scott.tech.mud.mud_game.model.Item;
 import com.scott.tech.mud.mud_game.model.Player;
 import com.scott.tech.mud.mud_game.model.SessionState;
 import com.scott.tech.mud.mud_game.party.PartyService;
@@ -521,7 +520,7 @@ public class LoginHandler {
             responses.add(GameResponse.narrative(Messages.get("onboarding.first_arrival.no_givers")));
         } else {
             String giverList = givers.stream()
-                    .map(com.scott.tech.mud.mud_game.model.Npc::getName)
+                    .map(npc -> npc.getName())
                     .collect(java.util.stream.Collectors.joining(", "));
             String firstName = firstTalkKeyword(givers.get(0));
             responses.add(GameResponse.narrative(Messages.fmt(
@@ -550,9 +549,7 @@ public class LoginHandler {
         java.util.List<GameResponse.ItemView> inventoryViews = player.getInventory().stream()
                 .map(item -> GameResponse.ItemView.from(item, player))
                 .toList();
-        java.util.Set<String> inventoryIds = player.getInventory().stream()
-                .map(Item::getId)
-                .collect(java.util.stream.Collectors.toSet());
+        java.util.Set<String> inventoryIds = player.inventoryItemIds();
 
         return GameResponse.welcome(
                         welcomeMessage(player.getName()),

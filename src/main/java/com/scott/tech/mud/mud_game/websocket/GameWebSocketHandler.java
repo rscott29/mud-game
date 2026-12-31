@@ -137,7 +137,7 @@ public class GameWebSocketHandler extends TextWebSocketHandler {
                             }
 
                             if (result.isShouldDisconnect()) {
-                                wsSession.close(CloseStatus.NORMAL);
+                                wsSession.close();
                             }
                         } catch (Exception e) {
                             CommandResult errorResult = wsExceptionHandler.handle(e, wsSession.getId());

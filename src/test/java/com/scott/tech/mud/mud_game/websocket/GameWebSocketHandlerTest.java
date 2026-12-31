@@ -20,6 +20,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketSession;
 
+import java.util.Objects;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -81,7 +83,7 @@ class GameWebSocketHandlerTest {
         WebSocketSession wsSession = mock(WebSocketSession.class);
         org.mockito.Mockito.when(wsSession.getId()).thenReturn("leader-session");
 
-        handler.afterConnectionClosed(wsSession, CloseStatus.NORMAL);
+        handler.afterConnectionClosed(wsSession, Objects.requireNonNull(CloseStatus.NORMAL));
 
         verify(broadcaster).unregister("leader-session");
         verify(broadcaster).broadcastToRoom(eq("room_start"), any(), eq("leader-session"));
@@ -147,7 +149,7 @@ class GameWebSocketHandlerTest {
         WebSocketSession wsSession = mock(WebSocketSession.class);
         org.mockito.Mockito.when(wsSession.getId()).thenReturn("leader-session");
 
-        handler.afterConnectionClosed(wsSession, CloseStatus.NORMAL);
+        handler.afterConnectionClosed(wsSession, Objects.requireNonNull(CloseStatus.NORMAL));
 
         verify(broadcaster).unregister("leader-session");
         verify(broadcaster, never()).broadcastToRoom(anyString(), any(), anyString());

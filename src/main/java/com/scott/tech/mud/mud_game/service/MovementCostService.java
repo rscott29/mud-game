@@ -39,7 +39,7 @@ public class MovementCostService {
         }
 
         int baseCost = classStatsRegistry.findByName(player.getCharacterClass())
-                .map(CharacterClassStatsRegistry.ClassStats::wildernessMovementCost)
+                .map(stats -> stats.wildernessMovementCost())
                 .filter(cost -> cost > 0)
                 .orElse(DEFAULT_WILDERNESS_MOVEMENT_COST);
 

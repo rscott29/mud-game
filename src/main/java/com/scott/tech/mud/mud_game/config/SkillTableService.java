@@ -6,7 +6,6 @@ import com.scott.tech.mud.mud_game.model.CharacterClassNames;
 import com.scott.tech.mud.mud_game.model.Player;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -38,7 +37,7 @@ public class SkillTableService {
                 .collect(Collectors.toUnmodifiableMap(
                         e -> normalize(e.getKey()),
                         e -> e.getValue().stream()
-                                .sorted(Comparator.comparingInt(SkillDefinition::unlockLevel))
+                                .sorted(Comparator.comparingInt(skill -> skill.unlockLevel()))
                                 .toList()
                 ));
     }
@@ -59,7 +58,7 @@ public class SkillTableService {
         return skillsForClass(characterClass).stream()
                 .filter(skill -> skill.unlockLevel() > oldLevel)
                 .filter(skill -> skill.unlockLevel() <= newLevel)
-                .map(SkillDefinition::name)
+                .map(skill -> skill.name())
                 .toList();
     }
 
@@ -89,7 +88,7 @@ public class SkillTableService {
 
     public List<SkillDefinition> getActiveSkills(String characterClass) {
         return skillsForClass(characterClass).stream()
-                .filter(SkillDefinition::isActive)
+                .filter(skill -> skill.isActive())
                 .toList();
     }
 
@@ -110,7 +109,7 @@ public class SkillTableService {
     }
 
     private SkillsFile load(ObjectMapper objectMapper) {
-        try (InputStream is = new ClassPathResource(SKILLS_PATH).getInputStream()) {
+        try (InputStream is = WorldFiles.open(SKILLS_PATH)) {
             SkillsFile file = objectMapper.readValue(is, SkillsFile.class);
             validate(file);
             log.info("Loaded skill tables for {} classes from {}", file.classes().size(), SKILLS_PATH);

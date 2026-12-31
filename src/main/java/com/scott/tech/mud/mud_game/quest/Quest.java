@@ -5,43 +5,35 @@ import java.util.List;
 /**
  * A complete quest definition loaded from quests.json.
  * Quests define a series of objectives the player must complete for rewards.
+ *
+ * @param id Unique quest identifier.
+ * @param name Display name shown to the player.
+ * @param description Summary description shown in quest log.
+ * @param giver ID of the NPC or notice board that offers this quest.
+ * @param startDialogue Dialogue lines shown when the quest is offered/accepted.
+ * @param prerequisites Requirements to accept this quest.
+ * @param recommendedLevel Suggested player level for a fair attempt.
+ * @param challengeRating Broad difficulty signal shown in quest UI.
+ * @param objectives Ordered list of objectives to complete.
+ * @param rewards Rewards granted on completion.
+ * @param completionDialogue Dialogue lines shown when the quest is completed.
+ * @param completionEffects Special effects triggered on completion.
+ * @param daily May be completed once per character per UTC day.
  */
 public record Quest(
-        /** Unique quest identifier. */
         String id,
-        
-        /** Display name shown to the player. */
         String name,
-        
-        /** Summary description shown in quest log. */
         String description,
-        
-        /** NPC ID that offers this quest. */
         String giver,
-        
-        /** Dialogue lines shown when the quest is offered/accepted. */
         List<String> startDialogue,
-        
-        /** Requirements to accept this quest. */
         QuestPrerequisites prerequisites,
-
-        /** Suggested player level for a fair attempt. */
         int recommendedLevel,
-
-        /** Broad difficulty signal shown in quest UI. */
         QuestChallengeRating challengeRating,
-        
-        /** Ordered list of objectives to complete. */
         List<QuestObjective> objectives,
-        
-        /** Rewards granted on completion. */
         QuestRewards rewards,
-        
-        /** Dialogue lines shown when the quest is completed. */
         List<String> completionDialogue,
-        
-        /** Special effects triggered on completion. */
-        QuestCompletionEffects completionEffects
+        QuestCompletionEffects completionEffects,
+        boolean daily
 ) {
     public Quest {
         startDialogue = startDialogue != null ? List.copyOf(startDialogue) : List.of();
@@ -54,6 +46,15 @@ public record Quest(
         rewards = rewards != null ? rewards : QuestRewards.NONE;
         completionDialogue = completionDialogue != null ? List.copyOf(completionDialogue) : List.of();
         completionEffects = completionEffects != null ? completionEffects : QuestCompletionEffects.NONE;
+    }
+
+    public Quest(String id, String name, String description, String giver,
+                 List<String> startDialogue, QuestPrerequisites prerequisites,
+                 int recommendedLevel, QuestChallengeRating challengeRating,
+                 List<QuestObjective> objectives, QuestRewards rewards,
+                 List<String> completionDialogue, QuestCompletionEffects completionEffects) {
+        this(id, name, description, giver, startDialogue, prerequisites, recommendedLevel,
+                challengeRating, objectives, rewards, completionDialogue, completionEffects, false);
     }
 
     public Quest(

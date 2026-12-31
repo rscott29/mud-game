@@ -7,6 +7,7 @@ import com.scott.tech.mud.mud_game.model.Room;
 import java.util.Map;
 
 public record WorldLoadResult(
+        WorldActivities activities,
         Map<String, Room> rooms,
         Map<String, Npc> npcRegistry,
         Map<String, Item> itemRegistry,
